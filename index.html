@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finance interview practice</title>
+<meta name="claude:search" content="A phone app to practise for finance interviews in Switzerland. It has technical question cards with 30-second answers, an endless mental math trainer with a number pad and timer, and estimation questions and business cases with hints. White, black and red, with a large clock face on the home screen. Also known as flashcards, quiz, brain teasers, guesstimates.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#fff);--soft:light-dark(#f1f1f1,#1d1d1d);--key:light-dark(#e6e6e6,#292929);--line:light-dark(#c9c9c9,#3d3d3d);--mute:light-dark(#595959,#b0b0b0);--red:#e4002b;--redt:light-dark(#d10026,#ff6377);--ok:light-dark(#0b7a3b,#4fd187);--okbg:#0b7a3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+h1,h2,h3,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}
+h1,h2,.num{font-weight:800;font-stretch:112%;line-height:1.08;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:0;background:var(--key);min-height:48px;padding:8px 14px;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{opacity:.7}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--redt);outline-offset:-3px}
+header{display:flex;align-items:center;gap:10px;padding:6px 16px;border-top:6px solid var(--ink);min-height:58px;flex:none}
+header h1{font-size:19px;flex:1}
+header button{background:none;padding:8px 12px 8px 0}
+#clk{font-size:24px;font-variant-numeric:tabular-nums}
+#clk.low{color:var(--redt)}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 16px 24px;-webkit-overflow-scrolling:touch}
+footer{flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:8px}
+footer:empty{display:none}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.big{min-height:64px;font-size:19px}
+.red{background:var(--red);color:#fff}.blk{background:var(--ink);color:var(--bg)}.grn{background:var(--okbg);color:#fff}
+.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+/* home */
+.home main{padding:0 0 12px;display:flex;flex-direction:column}
+.top{display:flex;flex-direction:column;justify-content:flex-end;border-top:8px solid var(--ink);padding:12px 16px 0;flex:1;min-height:250px}
+#dial{flex:1;min-height:110px;max-height:330px;position:relative}#dial svg{position:absolute;inset:0;width:100%;height:100%}
+.top h1{font-size:31px;padding-top:12px}.top p{color:var(--mute);font-size:16px;padding:2px 0 12px;line-height:1.35}
+.sec{flex:none;display:grid;grid-template-columns:88px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-top:2px solid var(--ink);padding:11px 16px;min-height:80px}
+.sec .num{font-size:34px}.sec b{display:block;font-size:20px;line-height:1.2}.sec small{display:block;color:var(--mute);font-weight:400;font-size:15px;line-height:1.3}
+.link{background:none;font-weight:400;font-size:15px;color:var(--mute);min-height:44px;text-align:left;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+/* parts */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+.chips button{font-weight:500;font-size:16px;padding:8px 13px;background:var(--soft);text-align:left;line-height:1.25}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.lab{font-weight:700;font-size:16px}
+.meta{color:var(--mute);font-size:15px;line-height:1.35}
+.q{font-size:27px;font-weight:700;line-height:1.2;margin:10px 0 14px;text-wrap:pretty}
+.q.m{font-size:28px;font-variant-numeric:tabular-nums}.q.long{font-size:22px}
+.box{border-top:2px solid var(--ink);padding:12px 0 16px}
+.box h2{font-size:17px;margin-bottom:5px}.box.key{background:var(--red);color:#fff;border:0;padding:14px 16px 16px;margin:0 -16px}
+.box.key+.box{border-top:0}
+.note{background:var(--soft);padding:12px 14px;font-size:15.5px;line-height:1.45;margin-bottom:12px}
+.note.warn{box-shadow:inset 0 0 0 2px var(--red)}
+.ans{display:flex;align-items:baseline;gap:10px;border-bottom:4px solid var(--ink);min-height:62px;font-size:40px;overflow:hidden}
+.ans span{flex:1;text-align:right;white-space:nowrap}.ans i{font-style:normal;font-size:18px;font-weight:400;color:var(--mute);letter-spacing:0}
+.ans.good{border-color:var(--ok);color:var(--ok)}.ans.bad{border-color:var(--red);color:var(--redt)}
+.tag{display:inline-block;font-size:15px;font-weight:700;padding:3px 9px;background:var(--soft)}.tag.ap{background:var(--ink);color:var(--bg)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pad button{min-height:clamp(50px,8.4vh,66px);font-size:26px;padding:0}.pad .sm{font-size:17px}.pad .ok{grid-row:span 2;font-size:21px}
+.est{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 14px}
+.est input,textarea{width:100%;border:2px solid var(--ink);border-radius:0;background:var(--bg);min-height:56px;font-size:24px;padding:8px 12px}
+textarea{font-size:17px;min-height:96px;resize:vertical}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft)}
+.seg button{background:none;padding:6px 2px;font-size:16px;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.hint{border-top:2px solid var(--ink);padding:10px 0 14px}.hint b{display:block}
+.as li,.st li{padding:9px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.35}
+.as li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.as li>b{text-align:right;max-width:170px}.as small,.st small{display:block;color:var(--mute);font-size:14px}
+.st b{display:block}.st span{font-variant-numeric:tabular-nums}
+.verd{padding:14px 16px;margin:0 -16px 14px;color:#fff;font-size:17px}.verd h2{font-size:26px}
+.rng{position:relative;height:74px;margin:14px 0 6px}
+.rng .bar{position:absolute;left:0;right:0;top:26px;height:12px;background:var(--key)}.rng .in{position:absolute;left:30%;width:40%;top:26px;height:12px;background:var(--okbg)}
+.rng .me{position:absolute;top:18px;width:6px;height:28px;margin-left:-3px;background:var(--ink)}.rng .t{position:absolute;top:44px;font-size:14px;line-height:1.2;transform:translateX(-50%);text-align:center;width:36%}.rng .u{position:absolute;top:-6px;font-size:14px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+.list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-top:1px solid var(--line);font-weight:500;padding:12px 0;line-height:1.3;min-height:60px}
+.list em{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}.list em.g{color:var(--ok);font-weight:700}.list em.b{color:var(--redt);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:6px 0 20px}.stat .num{font-size:52px}.stat div{border-top:2px solid var(--ink);padding-top:8px}.stat .t{font-size:22px;line-height:1.15;min-height:56px;display:flex;align-items:center}
+.stat .wide{grid-column:1/-1}
+.bars{margin:6px 0 22px}.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;font-size:16px;line-height:1.3}.bars i{grid-column:1/-1;height:8px;background:var(--key);display:block}.bars u{display:block;height:100%;background:var(--ink)}.bars u.lo{background:var(--red)}
+.miss li{border-top:1px solid var(--line);padding:10px 0;font-size:16px;line-height:1.35}
+h2.h{font-size:21px;margin:4px 0 6px}
+@media(max-width:350px){.sec{grid-template-columns:72px minmax(0,1fr) 12px;gap:8px}.sec .num{font-size:29px}.sec b{font-size:18px}.sec small{font-size:14px}.top h1{font-size:27px}.q{font-size:24px}.ans{font-size:34px}}
+@media(max-height:620px){.top{min-height:180px;padding-top:8px}.top h1{font-size:26px;padding-top:6px}.sec{min-height:68px;padding:7px 16px}.pad button{min-height:46px}.q.m{font-size:23px;margin:6px 0 8px}.ans{min-height:50px;font-size:32px}.top p{padding-bottom:8px}}
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Interview">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e">
+<script>self.OFFLINE = true;</script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Number formatting and a small, safe formula calculator for the estimation steps
+const sig = (x, n = 3) => x ? +x.toPrecision(n) : 0;
+const comma = (x, d = 2) => { const [i, f] = Math.abs(x).toFixed(d).split('.'); const t = f ? f.replace(/0+$/, '') : ''; return (x < 0 && +Math.abs(x).toFixed(d) ? '−' : '') + i.replace(/\B(?=(\d{3})+$)/g, ',') + (t ? '.' + t : ''); };
+function big(x, n = 3) {
+  const a = Math.abs(x); x = sig(x, n);
+  for (const [v, w] of [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']]) if (a >= v * .9995) return comma(x / v) + ' ' + w;
+  return a >= 1 || !a ? comma(x) : String(sig(x, 3)).includes('e') ? x.toFixed(7).replace(/0+$/, '') : String(sig(x, 3));
+}
+const pctf = x => comma(sig(x * 100, 3)) + '%';
+const withUnit = (v, u) => u === '%' ? pctf(v) : u === 'CHF' ? 'CHF ' + big(v) : big(v) + ' ' + u;
+function calc(expr, vars) {
+  const t = expr.match(/[A-Za-z]\w*|[\d.]+|[-+*/()]/g); let i = 0;
+  const atom = () => { const k = t[i++]; if (k === '(') { const v = add(); i++; return v; } if (/^[\d.]/.test(k)) return +k; if (!(k in vars)) throw Error('unknown ' + k); return vars[k]; };
+  const mul = () => { let v = atom(); while (t[i] === '*' || t[i] === '/') v = t[i++] === '*' ? v * atom() : v / atom(); return v; };
+  const add = () => { let v = mul(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + mul() : v - mul(); return v; };
+  return add();
+}
+// Works out one estimation: each step uses the rounded result of the step before, so what you read adds up
+function solve(e) {
+  const v = {}, unit = {}; e.a.forEach(a => { v[a[0]] = a[1]; unit[a[0]] = a[2]; });
+  const steps = e.s.map(([key, label, f, u]) => {
+    const raw = sig(calc(f, v)), r = raw > 20 && !['%', 'CHF', 'm³', 'm²', 'cm³'].includes(u) ? Math.round(raw) : raw, show = f.replace(/[A-Za-z]\w*/g, k => unit[k] === '%' ? pctf(v[k]) : big(v[k])).replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ');
+    v[key] = r; unit[key] = u; return { label, show, value: r, unit: u };
+  });
+  const last = steps[steps.length - 1].value;
+  const check = e.k.replace(/\{([^|]+)\|([^}]+)\}/g, (_, f, u) => { const x = calc(f, v); return u === '%' ? pctf(x) : big(x, x >= 100 ? 2 : 2); });
+  return { steps, x: last, check };
+}
+</script>
+<script>
+// Technical questions. Row: [id, level (1 easy, 2 medium, 3 hard), question, 30-second answer, what people forget, follow-up, short answer to the follow-up, note if it can change]
+const TOPICS = {
+  bonds: 'Bonds and interest rates', val: 'Equities and valuation', acc: 'Accounting', port: 'Portfolios',
+  der: 'Derivatives and structured products', pm: 'Private markets', ch: 'Swiss wealth management'
+};
+const TECH = {
+bonds: [
+['b1',1,'Why do bond prices fall when interest rates rise?',
+'A bond pays fixed coupons. If market rates rise, new bonds pay more, so nobody will pay full price for my old bond with a low coupon. Its price falls until its yield matches the new market yield. In other words, the price is the present value of fixed cash flows, and a higher discount rate makes that present value smaller. Longer bonds fall more, because more of their cash comes far in the future.',
+'If you hold the bond to maturity and the issuer does not default, you still get the full face value back. The loss is on paper until you sell.',
+'Which falls more, a 2-year or a 10-year bond?','The 10-year bond, because its duration is much longer.'],
+['b2',1,'What is yield to maturity?',
+'Yield to maturity is the single discount rate that makes the present value of all the coupons and the final repayment equal to today\'s price. You can read it as the yearly return if you buy now and hold to the end. If the bond trades below face value, the yield is higher than the coupon. If it trades above face value, the yield is lower than the coupon.',
+'It is a promise with conditions: you hold to maturity, the issuer does not default, and you reinvest every coupon at that same yield.',
+'A bond has a 3% coupon and trades at 95. Is the yield above or below 3%?','Above 3%, because you also gain 5 when it repays at 100.'],
+['b3',2,'What is duration, and what does a duration of 7 tell you?',
+'Duration measures how sensitive a bond\'s price is to interest rates. A modified duration of 7 means that if yields rise by one percentage point, the price falls by about 7%. If yields fall by one point, the price rises by about 7%. Duration is higher when the maturity is longer, the coupon is lower and the yield is lower. Portfolio managers use it to control interest rate risk with one number.',
+'It is only an approximation for small moves. For large moves you also need convexity, and it assumes the whole curve moves in parallel.',
+'Which has the longer duration: a 10-year zero-coupon bond or a 10-year bond with a 5% coupon?','The zero-coupon bond. All its cash arrives at the end, so its Macaulay duration is exactly 10 years.'],
+['b4',3,'What is convexity, and why do investors like it?',
+'Duration draws a straight line between price and yield, but the real relationship is a curve. Convexity measures that bend. For a normal bond it works in your favour: when yields fall, the price rises more than duration says, and when yields rise, the price falls less. So between two bonds with the same yield and duration, I prefer the one with more convexity. It matters most when rates move a lot.',
+'Convexity is not free. More convex bonds usually offer a slightly lower yield, so it pays off only if rates move enough.',
+'Which bonds have negative convexity?','Callable bonds and many mortgage-backed bonds, because the borrower repays early when rates fall.'],
+['b5',1,'What does the yield curve show, and what does an inverted curve suggest?',
+'The yield curve plots the yields of bonds from the same issuer, usually a government, against their maturity. Normally it slopes up, because investors want extra yield for lending longer. When it is inverted, short rates are above long rates. That usually means the central bank has policy rates high now, and the market expects cuts later, often because growth will slow. In the US, inversions have come before many recessions.',
+'Inversion is a signal, not a cause, and the timing is poor. The delay can be one or two years, and false signals happen.',
+'What happens to a bank\'s profit when the curve is flat?','It is squeezed. Banks borrow short and lend long, so a flat curve reduces the interest margin.'],
+['b6',2,'What is a credit spread, and what makes it widen?',
+'A credit spread is the extra yield a corporate bond pays over a government bond, or a swap rate, with the same maturity. It pays investors for the risk of default, for the loss if default happens, and for lower liquidity. Spreads widen when the economy weakens, when a company takes on more debt, or when investors become nervous and want safe assets. When spreads widen, corporate bond prices fall, even if government yields do not move.',
+'The spread is more than expected default loss. A large part pays for poor liquidity and for investors\' dislike of risk.',
+'A bond has a spread of 2% and you expect to recover 40% after a default. What yearly default probability does that suggest?','About 2% ÷ 60% = 3.3% a year. It is an upper guess, because part of the spread is not default risk.'],
+['b7',2,'A Swiss client asks: "US government bonds yield far more than Swiss ones. Why not simply buy those?"',
+'Because the client spends Swiss francs. The higher US yield comes with dollar risk, and the franc has gained against the dollar over the long run, which has often eaten the extra yield. The client could hedge the currency, but the hedge costs roughly the difference between dollar and franc short-term rates. So after hedging, most of the advantage disappears. I would explain this trade-off and use unhedged dollar bonds only as a small position the client understands.',
+'The hedging cost follows short-term rates, not the 10-year yield. With a flat or inverted US curve, hedged Treasuries can yield less than Swiss bonds.',
+'So when does it make sense to hold dollar bonds unhedged?','When the client has dollar spending or debts, or wants dollars as a deliberate and limited diversifier.',
+'In late December 2026 the US 10-year yield was about 5.0% and the Swiss one about 0.6%. Check today\'s levels before an interview.'],
+['b8',1,'What is the difference between investment grade and high yield bonds?',
+'It is about credit quality. Investment grade means a rating of BBB minus or better at S&P and Fitch, or Baa3 or better at Moody\'s. Everything below is high yield. High yield issuers have more debt or weaker business, so they default more often and pay a higher spread. Investment grade prices react mostly to interest rates. High yield behaves more like equities, because it depends on the health of the company and the economy.',
+'The border matters in itself. When a bond loses investment grade it becomes a "fallen angel", and many funds must sell it, which pushes the price down.',
+'Which one gives better protection in a recession?','High-quality bonds. High yield usually falls together with equities.'],
+['b9',2,'A bond portfolio is worth CHF 10 million and has a duration of 6. Yields rise by 50 basis points. What happens?',
+'I multiply duration by the yield change: 6 times 0.5% is 3%. So the portfolio loses about 3% of CHF 10 million, which is roughly CHF 300,000. Another way: one basis point costs 6 times 0.01% of 10 million, which is CHF 6,000. Times 50 basis points gives the same CHF 300,000. The real loss would be slightly smaller, because convexity helps a little.',
+'The portfolio now earns a higher yield. If you hold it for about as long as its duration, the extra income roughly makes up for the price loss.',
+'How would you cut the duration without selling the bonds?','Sell bond futures, or enter an interest rate swap where you pay fixed and receive floating.'],
+['b10',3,'You expect the yield curve to steepen. How do you position a bond portfolio?',
+'Steeper means long yields rise compared with short yields. So I want to own short maturities and be underweight long maturities. A clean trade is to buy 2-year bonds and sell 10-year bonds. I size the two legs so each has the same franc loss per basis point. That way, a parallel move in rates has almost no effect, and I earn money only if the gap between the two yields grows.',
+'You need far more 2-year bonds than 10-year bonds, because their duration is much shorter. Equal amounts would mostly be a bet that all yields rise.',
+'What could make the curve steepen?','Central bank cuts at the short end, or higher inflation fears and more government debt at the long end.'],
+['b11',3,'How do policy rates near zero affect a Swiss private bank?',
+'First, interest income shrinks. The bank earns little when it places client deposits, and it can hardly pay clients less than zero, so the deposit margin is squeezed. Second, clients dislike cash that pays nothing, so they may move into funds and mandates, which brings fee income. Third, low rates support asset prices, so assets under management and fees rise. The overall effect depends on how much the bank lives from interest compared with fees.',
+'Lombard loans matter too. Cheap borrowing can increase client leverage, which raises income but also raises risk if markets fall.',
+'What would you suggest to protect income?','Move idle cash into suitable mandates, price services clearly, and hedge the interest rate risk of the balance sheet.',
+'The Swiss National Bank kept its policy rate at 0% in December 2026. Check the latest decision.'],
+['b12',2,'What is the difference between nominal and real yield?',
+'The nominal yield is the return in money terms. The real yield is what is left after inflation, so it shows the change in buying power. Roughly, real yield equals nominal yield minus expected inflation. If a bond pays 1% and inflation is 1.5%, I lose about half a percent of buying power each year. Inflation-linked bonds quote a real yield directly, because their payments grow with consumer prices.',
+'For a normal bond, expected inflation is already in the price. You lose only if inflation is higher than the market expected.',
+'What is the breakeven inflation rate?','Nominal yield minus the real yield on an inflation-linked bond of the same maturity. If inflation ends up higher, the linked bond wins.'],
+['b13',1,'What does the Swiss National Bank do, and what is its main tool?',
+'The Swiss National Bank must keep prices stable while taking account of the economy. It defines price stability as consumer price inflation below 2% a year, and also wants to avoid long periods of falling prices. Its main tool is the SNB policy rate, which steers very short-term franc rates. It can also buy or sell foreign currency. This matters because a strong franc makes imports cheaper, which lowers inflation, and hurts exporters.',
+'The franc is part of Swiss monetary policy. The bank looks at the exchange rate and inflation together, unlike the Fed, which rarely acts on the dollar.',
+'Why are Swiss rates usually lower than in the euro area?','Lower inflation, high savings, and demand for the franc as a safe currency.',
+'The policy rate was 0% after the December 2026 meeting. The bank decides every quarter, so check it.'],
+['b14',3,'Why does a callable bond pay a higher yield than a normal bond?',
+'With a callable bond, the issuer has the right to repay early at a fixed price. The issuer will do this when rates fall, because it can borrow again more cheaply. That is exactly when I would like to keep my high coupon. So I have effectively sold the issuer a call option, and the higher yield is my payment for it. My price gain is limited when rates fall, but I still lose when rates rise.',
+'Do not compare callable bonds by yield to maturity. Use yield to worst, or the option-adjusted spread, which removes the value of the option.',
+'What happens to its duration when rates fall?','It gets shorter, because early repayment becomes more likely. That is negative convexity.'],
+['b15',3,'What are AT1 bonds, and what did Credit Suisse teach investors?',
+'AT1 bonds are bank bonds with no fixed maturity that count as capital. If the bank\'s capital falls too low, or the regulator decides the bank needs rescue, they can be written off or turned into shares. For that risk they pay a high coupon. In March 2023, about CHF 16 billion of Credit Suisse AT1 bonds were written down to zero, while shareholders still received UBS shares. Many investors thought shareholders would always lose first.',
+'The terms of each bond decide what happens. Swiss AT1 bonds could be written off fully, while many European ones share losses with shareholders more clearly.',
+'Would you put AT1 bonds in a cautious client\'s bond portfolio?','No, or only a very small part. The risk is close to equity, so it does not fit the defensive part of a portfolio.',
+'A Swiss court ruled in October 2025 that the write-down was unlawful. That ruling was appealed, and no final decision was known in autumn 2026. Check the status.'],
+],
+val: [
+['v1',1,'Walk me through a DCF.',
+'A DCF values a company by its future cash. First, I forecast free cash flow for about five to ten years. Second, I estimate a terminal value for all the years after that. Third, I discount everything back to today with the weighted average cost of capital. The sum is enterprise value. Then I subtract net debt to get equity value, and divide by the number of shares to get a value per share.',
+'The terminal value is often more than half of the total. So the result depends heavily on long-term growth and the discount rate, and you should show a range.',
+'Which two inputs would you test first?','The discount rate and the terminal growth rate, in a sensitivity table.'],
+['v2',2,'What is WACC, and how do you calculate it?',
+'WACC is the weighted average cost of capital. It is the return that lenders and shareholders together expect. I take the cost of equity times the share of equity, plus the cost of debt after tax times the share of debt. For example, with 70% equity at 8% and 30% debt at 3% before tax, and a 15% tax rate, WACC is 5.6% plus about 0.8%, so about 6.4%.',
+'Use market values for the weights, not book values. And use today\'s cost of new debt, not the old coupon.',
+'Does more debt always lower WACC?','No. Debt is cheaper at first, but shareholders and lenders ask for more as risk grows, so at some point WACC rises.'],
+['v3',1,'What is the difference between enterprise value and equity value?',
+'Equity value is what the shares are worth: share price times number of shares. Enterprise value is the value of the whole operating business, for all investors, both lenders and shareholders. To get from equity value to enterprise value, I add debt, minority interests and preferred shares, and I subtract cash. It is like a house: enterprise value is the price of the house, and equity is what is left after the mortgage.',
+'Match the numbers. EBITDA and sales belong to all investors, so use enterprise value. Net profit belongs to shareholders, so use equity value.',
+'Why do we subtract cash?','A buyer gets the cash with the company, so it lowers the real price. Cash is also not part of the operating business.'],
+['v4',1,'What does the P/E ratio tell you?',
+'The price to earnings ratio is the share price divided by earnings per share. It shows how many francs investors pay for one franc of yearly profit. A P/E of 20 means 20 years of today\'s profit, or an earnings yield of 5%. A high P/E usually means investors expect strong growth or see low risk. A low P/E can mean the share is cheap, or that profits are expected to fall.',
+'Check which earnings are used. Past and forecast profits give different ratios, and one-off gains can make a share look cheap.',
+'When is P/E useless?','When profit is negative or at an unusual high or low point, for example in cyclical companies.'],
+['v5',2,'When would you use EV/EBITDA instead of P/E?',
+'I use EV/EBITDA when I compare companies with different amounts of debt or different tax rates. EBITDA comes before interest and tax, and enterprise value includes debt, so the financing structure matters much less. It is common in takeovers, because the buyer takes over the debt as well. P/E is better when I look from the shareholder\'s side, or for banks and insurers, where interest is part of the business itself.',
+'EBITDA ignores capital spending. Two companies with the same EBITDA can have very different cash flow if one must replace its machines every few years.',
+'Which ratio would you use for a business with heavy machinery?','EV/EBIT, or a free cash flow yield, because depreciation then stands in for real spending.'],
+['v6',2,'How do you calculate terminal value?',
+'There are two ways. The first is the perpetual growth method: next year\'s free cash flow divided by the discount rate minus growth. If cash flow is 100 now, growth is 2% and WACC is 8%, terminal value is 102 divided by 6%, so 1,700. The second way is an exit multiple, for example ten times EBITDA in the final year. I usually do one and use the other as a check.',
+'You must discount the terminal value back to today, and long-term growth should not be above the growth of the whole economy.',
+'What happens if growth is 3% instead of 2%?','103 divided by 5% is 2,060, about 21% higher. One small input changes a lot.'],
+['v7',2,'How do you estimate the cost of equity?',
+'Most people use the capital asset pricing model. Cost of equity equals the risk-free rate plus beta times the equity risk premium. The risk-free rate is a long government bond yield in the same currency as the cash flows. Beta shows how much the share moves with the market. If the risk-free rate is 1%, beta is 1.2 and the premium is 5%, the cost of equity is 7%.',
+'Keep the currency consistent. Franc cash flows need a franc risk-free rate. Mixing a franc rate with dollar cash flows makes the value far too high.',
+'What does the model leave out?','Company-specific risk, size and liquidity. Many bankers add a premium for small companies.'],
+['v8',3,'How and why do you unlever and relever beta?',
+'The beta I observe in the market includes two risks: the business and the debt. If I want to use betas from similar companies, I first remove the effect of their debt. Unlevered beta is equity beta divided by one plus debt to equity times one minus tax. I take the average, then add my own company\'s debt level back with the same formula. For example, an equity beta of 1.3, debt to equity of 50% and 15% tax give about 0.91.',
+'The common formula assumes that debt has a beta of zero. For companies with a lot of risky debt, that makes the unlevered beta too low.',
+'Which debt level do you use when you relever?','The company\'s target capital structure, at market values, not one unusual year.'],
+['v9',2,'DCF or multiples: which one do you trust more?',
+'I use both, because they answer different questions. A DCF shows what the business is worth based on its own cash flows, but it is very sensitive to my assumptions. Multiples show what the market pays today for similar companies. They are quick and realistic, but they copy the market\'s mistakes, and truly similar companies are hard to find. If the two results are far apart, I look for the reason. That is often the most useful part.',
+'A multiple is a DCF in short form. It hides assumptions about growth, risk and return on capital, but it does not remove them.',
+'For a start-up with no profit, what would you do?','Use sales multiples and scenarios, and check them against what the business could earn when it is mature.'],
+['v10',3,'Why do we not value banks with EV/EBITDA, and what do we use instead?',
+'For a bank, debt is raw material. Deposits are not just financing, and interest is both the main income and the main cost. So enterprise value and EBITDA have no clear meaning. We value the equity directly with price to book, P/E or a dividend discount model. Price to book links to return on equity: if a bank earns more than its cost of equity, it should trade above book value, and if it earns less, below.',
+'Use tangible book value, without goodwill, and check the capital ratio. A high return on equity can simply come from too little capital.',
+'A bank earns 12% on equity, its cost of equity is 9% and growth is 3%. What price to book is fair?','(12% − 3%) ÷ (9% − 3%) = 1.5 times book value.'],
+['v11',3,'A company borrows CHF 100 million and keeps the money as cash. What happens to enterprise value and equity value?',
+'Nothing changes at that moment. Debt goes up by 100 and cash goes up by 100, so net debt stays the same. Enterprise value is the value of the operating business, and that has not changed. Equity value is enterprise value minus net debt, so it is also unchanged. Things only change with what the company does next: a good investment adds value, and a bad one destroys it.',
+'If the company pays the cash out as a dividend, enterprise value still stays the same, but equity value falls by 100, because the cash has gone to shareholders.',
+'Is there any effect in the real world?','Yes, small ones: interest lowers tax, but a higher risk of financial distress works the other way.'],
+['v12',2,'Two companies in the same industry have P/E ratios of 12 and 25. Why?',
+'The main reasons are growth, risk and quality. The company at 25 may grow faster, earn a higher return on capital, or have more stable profits. The one at 12 may have more debt, weaker management or a shrinking market. Accounting can also explain it, for example a one-off gain that makes profit look high. I would compare growth, return on capital and debt before I call one cheap and the other expensive.',
+'Growth creates value only when return on capital is above the cost of capital. Fast growth with poor returns should lower the P/E.',
+'How would you check whether 25 is too high?','Work out which growth rate the price needs, and ask whether that is realistic.'],
+['v13',3,'A company borrows to buy back its own shares. Does earnings per share go up?',
+'It depends on two numbers. Compare the earnings yield, which is one divided by the P/E, with the cost of debt after tax. At a P/E of 20, the earnings yield is 5%. If debt costs 2% after tax, earnings per share go up, because the company swaps expensive equity for cheap debt. At a P/E of 50, the earnings yield is only 2%, so there would be no gain.',
+'Higher earnings per share is not the same as more value. The debt adds risk, so the P/E should fall. A buyback creates value for remaining holders only if the shares are bought below what they are really worth.',
+'When is a buyback better than a dividend?','When the shares are undervalued or the company wants flexibility. In Switzerland, tax also plays a role.'],
+['v14',2,'How does the dividend discount model work?',
+'It says a share is worth the present value of all its future dividends. In the simple version, dividends grow at a constant rate. Value equals next year\'s dividend divided by the cost of equity minus the growth rate. If the next dividend is CHF 3, the cost of equity is 6% and growth is 2%, the value is 3 divided by 4%, so CHF 75. It works best for mature companies with steady dividends.',
+'Use next year\'s dividend, not the one just paid. And the formula breaks down if growth is close to or above the cost of equity.',
+'Can you turn it around to find the expected return?','Yes: dividend yield plus growth. At CHF 75, that is 4% plus 2%, so 6%.'],
+['v15',1,'What is the difference between growth and value stocks?',
+'Growth stocks are companies whose profits are expected to rise quickly. They usually have high multiples and pay small dividends, because they reinvest their profits. Value stocks look cheap compared with their earnings or book value. They are often mature companies in slower industries, with higher dividends. Growth depends on the future going well, while value depends on the market being too pessimistic. Many portfolios hold both, because they do well at different times.',
+'Rising rates usually hurt growth stocks more, because most of their value comes from profits far in the future.',
+'What is a value trap?','A share that looks cheap but stays cheap, because the business is in real decline.'],
+['v16',2,'Company A buys company B with its own shares. When does this increase A\'s earnings per share?',
+'In an all-share deal, compare the two P/E ratios. If A has a higher P/E than the one it pays for B, A\'s earnings per share go up. For example, A trades at 20 times earnings and pays 15 times for B. It gives away shares with an earnings yield of 5% and gets earnings with a yield of 6.7%. If it is the other way round, earnings per share fall, unless synergies are large enough.',
+'Accretive does not mean good. The deal creates value only if synergies are worth more than the premium that A pays.',
+'And if A pays with debt?','Then compare the after-tax cost of debt with B\'s earnings yield at the purchase price.'],
+],
+acc: [
+['a1',1,'How are the three financial statements connected?',
+'The income statement ends with net profit. Net profit is the first line of the cash flow statement, and it also goes into retained earnings in the balance sheet, after dividends. The cash flow statement adjusts profit for items without cash, like depreciation, and for changes in working capital. Then it adds investing and financing flows. The final cash figure is the cash in the balance sheet. At the end, assets must equal liabilities plus equity.',
+'The balance sheet is a photo of one day. The other two statements are a film of the whole period between two photos.',
+'If you could choose only two statements, which ones?','The balance sheets at the start and end plus the income statement. From those you can rebuild the cash flow statement.'],
+['a2',2,'Depreciation goes up by 10. What happens in the three statements? Assume a 20% tax rate.',
+'In the income statement, profit before tax falls by 10, tax falls by 2, so net profit falls by 8. In the cash flow statement, I start with minus 8 and add back 10 of depreciation, because no cash left the company. So cash goes up by 2. In the balance sheet, cash is up 2 and fixed assets are down 10, so assets fall by 8. Equity also falls by 8, so it balances.',
+'Cash goes up only because of the lower tax bill. Without taxes, depreciation has no effect on cash.',
+'Does this change the value of the company in a DCF?','Only through the tax saving. Free cash flow rises by 2.'],
+['a3',1,'What is working capital, and why does it matter?',
+'Working capital is the money tied up in daily business. For operations, it is mainly inventory plus money customers owe us, minus money we owe suppliers. When a company grows, it usually needs more inventory and has more unpaid invoices, so working capital rises and uses cash. That is why a growing and profitable company can still run short of money. Lower working capital means more cash for the same sales.',
+'An increase in working capital is a cash outflow. Many candidates get the sign wrong under pressure.',
+'Can working capital be negative in a healthy company?','Yes. Supermarkets get cash from customers at once and pay suppliers weeks later.'],
+['a4',2,'How can a company be profitable and still run out of cash?',
+'Profit is not cash. The company books a sale when it delivers, but the customer may pay months later. Meanwhile it must pay staff and suppliers. Cash also goes into inventory, new machines and debt repayments, and most of these do not appear as costs in this year\'s profit. Fast growth makes the problem worse. So I would look at the cash flow statement, especially operating cash flow compared with net profit.',
+'Loan repayments never appear in the income statement. Only the interest does. A large repayment can sink a company with good profits.',
+'What would you do first in this company?','Collect invoices faster, cut inventory, agree longer supplier terms, and speak early with the bank.'],
+['a5',2,'What is ROIC, and why do investors care about it?',
+'ROIC is return on invested capital. It is operating profit after tax divided by the capital put into the business, meaning equity plus net debt. It shows how well the company uses money, no matter how it is financed. The key test is to compare it with WACC. If ROIC is 12% and WACC is 8%, growth creates value. If ROIC is below WACC, growth destroys value, even when profit rises.',
+'Look at ROIC with and without goodwill. Without it, you see how good the business is. With it, you see whether past takeovers were worth their price.',
+'How can a company improve ROIC?','Raise the operating margin, or make more sales with the same capital, for example with less inventory.'],
+['a6',1,'What is EBITDA, and why is it not the same as cash flow?',
+'EBITDA is earnings before interest, tax, depreciation and amortisation. It is a quick measure of operating profit before financing and accounting choices, so it helps to compare companies. But it is not cash flow. It leaves out tax, interest, investment in equipment and changes in working capital. A company with heavy machines can have a high EBITDA and still produce no free cash at all.',
+'"Adjusted" EBITDA often removes costs that come back every year, such as restructuring. Always check what was taken out.',
+'Why do lenders still like it?','Net debt to EBITDA is a quick and common way to compare debt levels, and it is used in loan contracts.'],
+['a7',2,'How do you get from operating profit to free cash flow?',
+'I start with EBIT and take off tax on it, which gives operating profit after tax. Then I add back depreciation, because it is not a cash cost. I subtract capital spending, and I subtract any increase in working capital. For example: EBIT 100, tax 20, depreciation 30, investment 40 and working capital up by 5 gives 100 minus 20 plus 30 minus 40 minus 5, so 65.',
+'This is cash flow to the whole firm, before interest. Discount it with WACC. If you use cash flow after interest, discount it with the cost of equity.',
+'What if capital spending is far below depreciation for years?','Free cash flow looks good now, but the company may be using up its assets and will have to invest later.'],
+['a8',3,'A company buys inventory for 100 in cash and later sells it for 150 in cash. The tax rate is 20%. Walk me through it.',
+'When it buys, cash falls by 100 and inventory rises by 100. There is no effect on profit yet. When it sells, sales are 150 and the cost of goods sold is 100, so profit before tax is 50, tax is 10 and net profit is 40. Cash rises by 150 minus 10 of tax, so 140, and inventory falls by 100. Over both steps, cash is up 40 and equity is up 40, so it balances.',
+'Buying inventory is not an expense. It becomes a cost only when the goods are sold.',
+'What changes if the customer pays later?','Profit is the same, but receivables rise by 150 instead of cash. Cash comes only when the customer pays.'],
+['a9',2,'What is goodwill, and when is it impaired?',
+'Goodwill appears when a company buys another one for more than the fair value of its net assets. If I pay 500 for net assets with a fair value of 300, goodwill is 200. It stands for things like staff, reputation and expected synergies. Under IFRS and US GAAP, listed companies do not amortise it. They test it at least once a year. If the business is worth less than its book value, they write goodwill down.',
+'An impairment is not a cash cost. The cash left when the deal was paid. But it admits that the price was too high.',
+'What does an impairment do to the ratios?','Profit and equity fall, so debt to equity rises. Later return on equity can look better, because equity is smaller.',
+'Swiss GAAP FER has its own goodwill rules, with amortisation or an offset against equity, and accounting boards review this topic. Check the standard the company uses.'],
+['a10',2,'What is the cash conversion cycle?',
+'It shows how many days pass between paying suppliers and getting cash from customers. I take the days that inventory stays in stock, plus the days customers take to pay, minus the days we take to pay suppliers. For example, 60 plus 45 minus 30 gives 75 days. During these 75 days the company must finance its operations. A shorter cycle frees cash, so management tries to bring it down.',
+'Paying suppliers later improves the number, but it can be a warning sign. It may mean the company is short of cash.',
+'If yearly cost of sales is CHF 365 million, how much cash do 10 fewer days of inventory free up?','About CHF 10 million, because one day of cost of sales is CHF 1 million.'],
+['a11',3,'What signs suggest that a company\'s earnings are of poor quality?',
+'The first sign is profit that grows while operating cash flow does not. Then I check whether receivables or inventory grow much faster than sales, which can mean sales booked too early or goods nobody wants. Other signs are "one-off" costs every year, frequent changes in accounting rules, costs moved to the balance sheet, and a sudden change of auditor. One sign alone proves nothing, but several together make me careful.',
+'Read the notes. Changes in useful life or in how sales are booked are explained there, not in the headline numbers.',
+'Which single ratio would you check first?','Operating cash flow divided by net profit over several years. It should usually be around one or higher.'],
+['a12',3,'How do leases affect the financial statements under IFRS 16?',
+'Under IFRS 16, a company that rents offices or planes puts most leases on its balance sheet. It shows an asset, the right to use the item, and a debt, the future lease payments. In the income statement, rent disappears and is replaced by depreciation and interest. So EBITDA goes up, because rent used to be above that line. Reported debt also goes up. Total cash paid does not change.',
+'Be consistent. If EBITDA excludes rent, then enterprise value must include lease debt, or EV/EBITDA looks too low.',
+'Is it the same under US GAAP?','Not fully. Operating leases are also on the balance sheet, but the cost stays as one operating expense, so EBITDA does not get the same boost.'],
+['a13',2,'Which ratios show whether a company has too much debt?',
+'I start with net debt divided by EBITDA. It roughly shows how many years of operating profit it would take to repay the debt. Below two is often comfortable, and above four is high in many industries. Then I look at interest cover, which is EBIT divided by interest. Below two is a warning. I also check when the debt must be repaid, because a company with weak cash and a big repayment next year is in danger.',
+'The right level depends on how stable the cash flow is. A water company can carry far more debt than a fashion company.',
+'What is a covenant?','A limit in a loan contract, such as net debt to EBITDA below 3.5. If the company breaks it, lenders can change terms or ask for repayment.'],
+['a14',3,'What drives return on equity? Use the DuPont formula.',
+'DuPont splits return on equity into three parts: net margin, asset turnover and leverage. Net margin is profit over sales. Asset turnover is sales over assets. Leverage is assets over equity. Multiply them and you get profit over equity. For example, an 8% margin, turnover of 1.5 and leverage of 2 give 24%. This shows where the return comes from: good prices, efficient use of assets, or simply more debt.',
+'Two companies with the same return on equity can have very different risk. If it comes from leverage, a small fall in profit hurts much more.',
+'Which part would you expect to be high for a bank?','Leverage. Banks have thin returns on assets and a lot of borrowed money.'],
+],
+port: [
+['p1',1,'Why does diversification work, and what can it not do?',
+'Different assets do not move together all the time. When I combine them, some losses are balanced by gains elsewhere, so the total moves less than the parts. The lower the correlation, the bigger the effect. This removes company-specific risk, like a failed product. It cannot remove market risk, such as a recession that hits everything. So diversification lowers risk for the same expected return, but it does not protect from every loss.',
+'Correlations rise in a crisis, exactly when you need the protection. In 2022, shares and bonds fell together.',
+'How many shares do you need?','Around 20 to 30 shares from different sectors remove most company-specific risk, but you still need other countries and asset classes.'],
+['p2',1,'What is the Sharpe ratio?',
+'The Sharpe ratio shows how much extra return I get for each unit of risk. I take the portfolio return minus the risk-free rate, and divide by the volatility. If a portfolio returns 8%, the risk-free rate is 1% and volatility is 14%, the Sharpe ratio is 0.5. It helps me compare two portfolios with different risk. A higher number means I was paid better for the risk I took.',
+'It treats gains and losses the same, and it can hide rare, large losses. Strategies that sell options often look great until one bad month.',
+'What is a good level?','Over the long run, a broad equity market is often around 0.3 to 0.5. Above 1 over many years is rare, so check how it was made.'],
+['p3',2,'How would your asset allocation differ for a 30-year-old and a retired client?',
+'I start with goals, time and need for cash, not age alone. The 30-year-old has decades and a salary, so can wait out a crash. I might use a high share of equities, for example 70 to 80%. The retired client lives from the portfolio. I would keep one to three years of spending in cash and short bonds, and hold less in equities, perhaps 30 to 50%. That way, a crash does not force sales at a bad time.',
+'Retired people still need growth. Retirement can last 25 years or more, so zero equities means a high risk of running out of buying power.',
+'What if the retired client has CHF 30 million and spends CHF 200,000 a year?','Then capacity for risk is very high. The money is really for the next generation, so more equities can fit.'],
+['p4',2,'What is the difference between strategic and tactical asset allocation?',
+'Strategic allocation is the long-term plan. It sets the normal mix of shares, bonds, cash and other assets, based on the client\'s goals and risk profile. Tactical allocation means moving away from that plan for some months because of a market view, for example 5% more equities. The strategic mix explains most of how a portfolio moves over time. Tactical moves are smaller and hard to get right, so they need clear limits.',
+'Every tactical position needs a reason to end it. Without one, a short-term view becomes a new strategy by accident.',
+'How do you measure whether tactical decisions helped?','Compare the real portfolio with the strategic benchmark, after costs. The difference is the value added by the decisions.'],
+['p5',3,'Two assets each have 20% volatility. You put half in each. What is the portfolio\'s volatility?',
+'It depends on the correlation. With a correlation of one, there is no benefit, and volatility stays at 20%. With a correlation of zero, the variance is a quarter of 4% plus a quarter of 4%, so 2%, and the square root is about 14%. With a correlation of minus one, the risk disappears completely. So anything below one gives some benefit, and that is why correlation matters as much as the risk of each asset.',
+'You average variances, not volatilities. That is why the answer at zero correlation is 14%, and not 10% or 20%.',
+'What if the correlation is 0.5?','The variance is 2% plus 2 × 0.25 × 0.5 × 4% = 3%, so volatility is about 17.3%.'],
+['p6',2,'What is the difference between beta and volatility?',
+'Volatility measures how much an asset moves in total. Beta measures only how much it moves with the market. A gold mining share can have high volatility but a low beta, because its moves come from the gold price. In a well-diversified portfolio, company-specific risk mostly disappears, so beta is the risk that counts. If someone holds only that one share, total volatility is the better measure.',
+'A low beta does not mean safe. It only means the risk comes from something other than the market.',
+'How are the two linked mathematically?','Beta equals correlation with the market times the asset\'s volatility divided by the market\'s volatility.'],
+['p7',3,'What is the efficient frontier, and what is its weak point in practice?',
+'The efficient frontier shows the portfolios with the highest expected return for each level of risk. Any portfolio below the line is not efficient, because another mix gives more return for the same risk. If I add a risk-free asset, the best choice is one risky portfolio, the one with the highest Sharpe ratio, mixed with cash or borrowing. The client\'s risk profile only decides how much cash to mix in.',
+'The result is very sensitive to the inputs. Tiny changes in expected returns can give extreme weights, so banks use limits or methods that blend in market views.',
+'Which input is hardest to estimate?','Expected returns. Volatilities and correlations are more stable, although they also change in a crisis.'],
+['p8',1,'What is the difference between risk tolerance and risk capacity?',
+'Risk tolerance is about feelings: how much loss a client can accept without losing sleep or selling in panic. Risk capacity is about facts: how much loss the client can afford, given income, wealth, debts and time. A young doctor may have high capacity but low tolerance. A retired gambler may be the opposite. The portfolio should respect the lower of the two, and I would explain why to the client.',
+'Clients overstate their tolerance after good years. Asking what they really did in past crashes, such as 2008 or March 2020, tells you more than a questionnaire.',
+'What if the client insists on more risk?','Explain the possible loss in francs, write the advice and the warning down, and do not go beyond what is suitable in a managed mandate.'],
+['p9',3,'What does "one-day 95% VaR of CHF 1 million" mean?',
+'It means that on 95 out of 100 normal days, the loss should not be larger than CHF 1 million. Or put differently, on about 5 days out of 100, so roughly once a month, we expect to lose more than that. Banks calculate it from past data, from a formula, or with simulations. It puts many different risks into one number, which helps to set limits and compare trading desks.',
+'VaR says nothing about how bad the worst days are. Expected shortfall, the average loss beyond VaR, answers that question.',
+'How do you turn a one-day VaR into a ten-day VaR?','Multiply by the square root of 10, about 3.2. This assumes independent days with the same risk, which often fails in a crisis.'],
+['p10',2,'Active or passive funds: what would you tell a client?',
+'Passive funds copy an index at very low cost, and most active funds do worse than their index over long periods after fees. So for large, efficient markets like US equities, I would use passive funds as the core. Active management can make sense where information is weaker, such as small companies or some credit markets, or when the client wants specific rules. The important point is to pay high fees only where there is a good reason.',
+'Compare after costs and with the right index. A fund that beats the wrong benchmark has not shown any skill.',
+'Why would a private bank still sell active products?','Some clients value advice, access and tailoring. The bank must also be open about any conflict, as active products usually earn it more.'],
+['p11',2,'Why is a portfolio of only Swiss shares not well diversified?',
+'The Swiss market is small and concentrated. In the SMI index, three companies, Nestlé, Novartis and Roche, make up a very large part. So the investor depends heavily on food and pharma, and has almost no technology. A Swiss client also has a job, a home and a pension in Switzerland, so all the risks are in the same place. I would keep some home bias, because of the currency, but add global shares.',
+'These big companies earn most of their sales abroad. So the business risk is global, even though the shares trade in francs.',
+'How much home bias is reasonable?','There is no single right number. Swiss portfolios often hold far more than Switzerland\'s share of the world market, roughly 2%, for example a quarter to half of equities.',
+'Index weights move, and SMI weights are capped. Check the latest factsheet.'],
+['p12',3,'A client has 80% of their wealth in one share. What do you do?',
+'First I ask why. It may be the family company, a share with strict rules, or a holding with emotional value. Then I show the risk in francs: a 50% fall in the share means losing 40% of total wealth. Next I offer steps: sell in stages, buy put options, or build a collar, and invest new money elsewhere. I also check tax, insider rules and lock-up periods. Then I write down the plan and the client\'s decision.',
+'A concentrated position often made the client rich. Respect that, or they will stop listening. Speak about protecting wealth, not about a mistake.',
+'What is a collar?','You buy a put for protection and sell a call to pay for it. You limit the loss, but you also give up gains above a certain price.'],
+['p13',2,'What is rebalancing, and why do it?',
+'Over time, assets that do well become a larger part of the portfolio. After a strong equity market, a 50% share can drift to 60%, so the client takes more risk than agreed. Rebalancing means selling part of the winners and buying the others to go back to the target. The main goal is to keep risk under control. It also forces you to buy low and sell high, without guessing the market.',
+'It has costs: trading fees, spreads and sometimes tax. So many banks use bands, and act only when a weight is, say, 5 points away from its target.',
+'When does rebalancing hurt returns?','In a long trend. If shares rise for years, selling them on the way up lowers the final result.'],
+['p14',2,'What is the difference between time-weighted and money-weighted return?',
+'Time-weighted return removes the effect of deposits and withdrawals. It shows how well the manager invested, so it is right for comparing with an index. Money-weighted return is an internal rate of return. It includes the timing and size of cash flows, so it shows what the client really earned on their money. If a client adds a lot just before a crash, the money-weighted return is worse than the time-weighted one.',
+'Both can be correct and very different. A client may be unhappy even though the manager beat the benchmark.',
+'Which one is used in private equity, and why?','Money-weighted, the IRR, because the manager decides when to call and return the money.'],
+['p15',3,'Should a Swiss client hedge foreign currencies?',
+'For bonds, usually yes. Currency moves are much larger than bond yields, so without a hedge, a foreign bond is mainly a currency bet. For shares, it is less clear. The currency is a smaller part of total risk, hedging costs money, and many companies already earn worldwide. Many Swiss investors hedge most bonds and only part of their equities. The franc often rises in crises, exactly when shares fall, which speaks for some hedging.',
+'The cost of a hedge is about the difference in short-term interest rates. With high dollar rates and franc rates near zero, it is large.',
+'How does the hedge work in practice?','With currency forwards or swaps, usually rolled every one to three months.',
+'The hedging cost changes with central bank rates, so check current short-term rates.'],
+['p16',2,'An entrepreneur has just sold a company for CHF 20 million. How do you start?',
+'I start with questions, not products. What is the money for: living costs, a new business, children, giving? How much is needed in the next two years, including tax? Then I would split it into parts: a safe reserve in cash and short bonds, a core portfolio for the long term, and a smaller part for private investments or a new venture. I would invest in steps over some months, because a sudden change from business owner to investor is hard.',
+'This client has lost salary, status and daily work at the same time. Entrepreneurs also often take too much risk, because they are used to being in control.',
+'Would you invest everything at once?','On average, investing at once has done better, because markets rise more often than they fall. But steps reduce regret, which can keep the client invested.'],
+],
+der: [
+['d1',1,'What is the difference between a call option and a put option?',
+'A call gives me the right, but not the duty, to buy an asset at a fixed price until or at a certain date. A put gives me the right to sell. I buy a call if I expect the price to rise, and a put if I expect it to fall or want protection. For this right I pay a premium, and that is the most I can lose as a buyer. The seller earns the premium, but takes on the duty.',
+'The seller\'s risk is very different. Selling a call without owning the share has no upper limit on the loss.',
+'What is the breakeven of a call with strike 100 and premium 5?','105 at expiry. Above that, the buyer makes money.'],
+['d2',1,'What is the difference between a forward and a future?',
+'Both are agreements to buy or sell something later at a price fixed today. A forward is a private contract between two parties, so it can fit exact amounts and dates, but each side carries the risk that the other fails. A future is standardised and traded on an exchange. A clearing house stands in the middle and asks for margin every day, so default risk is much lower. Companies often use forwards, while traders like futures.',
+'Futures settle gains and losses every day. You can be right in the end and still run out of cash on the way.',
+'Which one would a Swiss exporter use for a USD 3.2 million invoice?','Usually a forward from its bank, because it matches the exact amount and date.'],
+['d3',3,'Explain put-call parity.',
+'Put-call parity links the prices of a European call and put with the same strike and date. A call minus a put equals the share price minus the present value of the strike. Why? Buying a call and selling a put means I will own the share at the strike price whatever happens. That is the same as a forward. If the prices do not match, traders can make a profit without risk, so the gap closes quickly.',
+'It holds only for European options, and dividends must be taken off the share price.',
+'The share is 100, the strike is 100, rates are zero and the call costs 6. What is the put worth?','Also 6, because the share price minus the present value of the strike is zero.'],
+['d4',2,'What is delta, and how is it used?',
+'Delta shows how much an option price changes when the share price moves by one franc. A call with a delta of 0.6 gains about 60 cents if the share rises by one franc. Calls have a delta between zero and one, puts between minus one and zero. Traders use it to hedge: if they sold calls on 1,000 shares with a delta of 0.6, they buy 600 shares. It is also a rough guide to the chance of ending in the money.',
+'Delta changes all the time as the share moves. So a hedge is right only for a moment and must be adjusted. That change is called gamma.',
+'What is the delta of a call that is far in the money?','Close to one. It behaves almost like the share itself.'],
+['d5',2,'How is a currency forward price set?',
+'It comes from interest rates, not from a forecast. If dollar rates are higher than franc rates, the dollar must be cheaper in the forward market. Otherwise I could borrow francs, invest in dollars, lock in the exchange rate and earn money without risk. With a spot rate of 0.80 francs per dollar, 4% dollar rates and 0% franc rates, the one-year forward is 0.80 divided by 1.04, so about 0.77.',
+'The forward rate is not a prediction. The dollar may well be above 0.77 in one year.',
+'What does this mean for a Swiss investor who hedges dollars?','They give up about 4% a year, the interest rate difference. That is the cost of the hedge.',
+'The rates in this example are invented to keep the calculation simple.'],
+['d6',2,'What is a barrier reverse convertible, and who is it for?',
+'It is a popular Swiss structured product. The client gets a high fixed coupon, whatever happens. In return, the client takes the risk of a share. If the share never touches a barrier, for example 60% of the starting price, the client gets all the money back. If it touches the barrier and ends below the start, the client gets the shares, or their lower value. In fact, the client has sold a put option. It suits investors who expect a quiet or slightly rising market.',
+'The coupon looks like a bond, but the loss can be like a share. The gain is limited to the coupon, and dividends are lost.',
+'Why does the coupon rise when markets are nervous?','Higher volatility makes the put that the client sells more valuable.'],
+['d7',2,'How is a capital-protected note built?',
+'It has two parts. The first is a zero-coupon bond that grows to 100 at the end. The second is a call option with the money that is left. If five-year rates are 1%, the bond costs about 95.1 today, so roughly 4.9 is left for the option and the bank\'s fees. When rates are close to zero, there is almost nothing left, so the client gets little of the share gain, or the issuer limits it.',
+'Protection works only at maturity and only if the issuer survives. It also ignores inflation and the interest the client could have earned.',
+'How can the bank make the terms look better at low rates?','Longer maturity, protection of 90% instead of 100%, a cap on gains, or an issuer with a weaker rating.'],
+['d8',1,'What is a covered call, and when would you use it?',
+'I own a share and sell a call option on it. I earn the premium at once, which gives extra income. In return, I give up gains above the strike price. It makes sense if I expect the share to stay flat or rise only a little, or if I would be happy to sell at the strike anyway. For example, with a share at 100, I sell a call at 110 for 3. My best result is a gain of 13.',
+'It protects very little. If the share falls by 30, I still lose 27. It is not a hedge.',
+'Which option position has the same shape of result?','Selling a put with the same strike and date, because of put-call parity.'],
+['d9',3,'What is implied volatility, and why is there a "smile" or skew?',
+'Implied volatility is the volatility that makes an option model match the market price. It shows how expensive the option is and how much movement the market expects. If the model were perfect, all strikes would have the same implied volatility. In reality, equity puts with low strikes have a higher one. Investors pay extra for crash protection, and large falls happen more often than a normal distribution says. This pattern is called the skew.',
+'Implied volatility is usually above the volatility that follows. This gap is the risk premium that option sellers earn, until a crash comes.',
+'What does the VIX measure?','The implied volatility of S&P 500 options over the next 30 days, shown as a yearly percentage.'],
+['d10',2,'How does an interest rate swap work, and who uses it?',
+'Two parties exchange interest payments on the same amount. One pays a fixed rate, the other pays a floating rate, such as SARON in Swiss francs. The amount itself is not exchanged. A company with a floating-rate loan can pay fixed in the swap, so its costs become predictable. A bank with many fixed mortgages may pay fixed and receive floating, so it does not lose if rates rise. On the first day, the swap is normally worth zero.',
+'If rates fall after you agree to pay fixed, the swap has a negative value for you. That can matter if you must post collateral or want to exit early.',
+'If you pay fixed, do you win or lose when rates rise?','You win. You keep paying the old low rate and receive a higher floating rate.'],
+['d11',2,'What is the biggest risk that clients miss in structured products?',
+'Issuer risk. A structured product is legally a debt of the bank that issued it. If the bank fails, the client can lose the money, even if the share did well and even if the product is called "capital protected". Many investors learned this in 2008, when Lehman Brothers failed. So I would check the issuer\'s credit quality, spread products over several issuers, or use versions with collateral. Other points are hidden costs and a weak resale market.',
+'A fund is different. Fund assets are kept separate from the bank, so they do not fall into its bankruptcy. A structured product or note has no such protection.',
+'How would you explain this in one sentence?','"You are lending money to the bank, and the share only decides how much you get back."'],
+['d12',3,'Which inputs does the Black-Scholes model need, and which one is missing?',
+'It needs five inputs: the share price, the strike, the time to expiry, the risk-free rate and the volatility. Dividends can be added. The surprising part is what is missing: the expected return of the share. The option can be hedged by trading the share, so personal views about direction do not matter for the price. Four of the inputs can be observed. Volatility must be estimated, so trading options is really trading volatility.',
+'The model assumes constant volatility, no jumps and free trading at any moment. Reality breaks all three, so traders use it as a common language, not as the truth.',
+'What happens to a call price when rates rise, with everything else equal?','It rises slightly, because the present value of the strike you pay later is lower.'],
+['d13',2,'A client wants protection against a market fall. Compare a put option with a stop-loss order.',
+'A put gives a guaranteed minimum price until expiry, whatever happens on the way. It costs a premium, often a few percent a year, and that lowers returns. A stop-loss is free. It sells when the price falls to a set level. But if the market opens far lower, the sale happens at the lower price, and if the market then recovers, the client is already out. So the put is insurance, and the stop-loss is only a selling rule.',
+'The cheapest protection is often to hold fewer shares. If a client needs constant insurance, the asset allocation is probably too risky.',
+'When is a put most expensive?','Just after a crash, when implied volatility is high and everyone wants protection.'],
+],
+pm: [
+['m1',1,'What is private equity, and how does it create value?',
+'Private equity funds buy companies that are not listed, improve them, and sell them after about four to seven years. Value comes from three places. First, higher profit, through growth or better operations. Second, paying down debt with the company\'s own cash. Third, selling at a higher multiple than the purchase multiple. In the past, cheap debt and rising multiples helped a lot. With higher rates, funds depend more on real improvements in the business.',
+'Fees are high, and the gap between good and bad managers is very wide. Average private equity after fees is not clearly better than listed shares.',
+'Which of the three sources do you trust most?','Profit growth. It depends on the manager\'s work, while multiples depend on the market.'],
+['m2',1,'What is the J-curve?',
+'It describes the typical path of returns in a private equity fund. In the first years, returns are negative, because the fund charges fees and pays deal costs while the companies have not grown yet. Later, companies are improved and sold, and returns turn positive. On a chart this looks like the letter J. For a client, it means the statement will show a loss at first, even if the fund is doing fine.',
+'The client must expect it before signing. If nobody explains it, the client calls after a year and thinks something went wrong.',
+'How can an investor make the J-curve smaller?','Buy fund stakes on the secondary market, use evergreen funds, or spread commitments over several years.'],
+['m3',2,'What is the difference between IRR and the money multiple?',
+'The money multiple is simple: money out divided by money in. If I invest 100 and get 200, it is two times. IRR is the yearly return that takes time into account. Two times in three years is an IRR of about 26%, while two times in seven years is about 10%. So the multiple shows how much I made, and IRR shows how fast. I always look at both.',
+'IRR can be pushed up. A fund can borrow through a credit line and call investors\' money later, or sell one winner early.',
+'Rule of thumb: two times in five years is what IRR?','About 15%. The rule of 72 gives 72 ÷ 5 = 14.4%.'],
+['m4',2,'How are private equity managers paid?',
+'The classic model is "two and twenty". Investors pay a management fee of about 2% a year on committed money, and later on invested money. The manager also gets carried interest, usually 20% of the profit. Normally this starts only after investors have earned a minimum return, the hurdle, often 8% a year. After that there is often a catch-up phase, in which the manager gets most of the profit until the 20% share is reached.',
+'The fee is charged on committed money, not only on money already invested. So the real cost in the first years is much higher than 2%.',
+'A fund invests 100 and returns 200. The hurdle is reached with full catch-up. What is the carry?','20% of the profit of 100, so 20. Investors keep 180 before other fees.',
+'Large investors negotiate lower fees, and terms differ a lot by fund.'],
+['m5',3,'Walk me through a simple leveraged buyout.',
+'A fund buys a company with EBITDA of 10 at ten times, so for 100. It pays with 60 of debt and 40 of its own money. Over five years, EBITDA grows to 12 and the company\'s cash pays back 20 of debt. The fund sells at ten times again, so for 120. After repaying the remaining 40 of debt, the equity is worth 80. That is two times the money, or about 15% a year.',
+'Leverage works both ways. If the exit value were 80 instead of 120, the equity would be worth 40 and the fund would have made nothing in five years.',
+'What makes a good buyout target?','Stable cash flow, a strong market position, low investment needs, and clear ways to improve.'],
+['m6',2,'What is private credit, and why has it grown?',
+'Private credit means that funds, not banks, lend directly to companies. It grew because banks faced stricter capital rules after 2008 and pulled back from riskier loans. Borrowers like the speed and the flexible terms. Investors like the higher yield, and the rate is usually floating, so there is little interest rate risk. The price for that is low liquidity and more credit risk. The market has grown very quickly, and in its present size it has not been tested by a long recession.',
+'Valuations are made by models, not by daily trading. Problems can stay hidden, for example when borrowers add interest to the loan instead of paying it.',
+'What would you ask before you recommend a fund?','Default and recovery history, the share of interest paid in kind, how loans are valued, and the terms for getting out.'],
+['m7',3,'Private equity shows lower volatility than listed shares. Is it really less risky?',
+'Not really. Private companies are valued only a few times a year, by experts and models, so prices move slowly. That makes volatility and correlation with shares look low. But the companies face the same economy, and buyouts often carry more debt than listed firms. If you correct for this smoothing, the risk is similar to small listed companies with leverage. A Sharpe ratio built on these numbers is too high and should not be compared with listed shares.',
+'If you put the raw numbers into an optimiser, it will buy far too much private equity. You must raise the volatility first.',
+'Is there any benefit in slow pricing?','A behavioural one: clients do not see daily falls, so they are less likely to sell in panic.'],
+['m8',2,'What is an evergreen fund, and what is the catch for private clients?',
+'An evergreen, or semi-liquid, fund has no fixed end date. Clients can invest at once, often with a small minimum, and can usually sell part of their holding every quarter. There are no capital calls, so it is much simpler than a classic fund. The catch is liquidity. The assets inside are still hard to sell. If many clients want to leave, the fund can limit payouts, often to about 5% of its value per quarter.',
+'The liquidity is a possibility, not a promise. A client who might need the money within a few years should not be in this fund.',
+'What else would you check?','Total fees, how assets are valued when clients enter and leave, and how much cash the fund holds.',
+'Terms differ by fund, and product rules are changing. Read the prospectus.'],
+['m9',3,'What is a secondary transaction in private markets?',
+'An investor sells their stake in a private equity fund to another investor before the fund ends. The seller gets cash early. The buyer gets a fund that already owns companies, so they can see what is inside, skip the weak first years and get money back sooner. The price is usually quoted as a percentage of net asset value, often with a discount. In another version, a manager moves a strong company into a new fund, called a continuation fund.',
+'With continuation funds there is a conflict of interest: the same manager is both seller and buyer. Investors need an independent price.',
+'Why might someone buy at a 10% discount and show a gain at once?','Accounting rules may let the buyer book the stake at net asset value. That gain is on paper only.'],
+['m10',2,'For which clients are private markets suitable?',
+'For clients who can lock money away for about ten years and do not need it for living costs. They should have a large and diversified portfolio already, understand the risk, and be able to meet capital calls at any time. For such a client, 5 to 20% can make sense, built up over several years. For a client with CHF 300,000 and a house to buy soon, it is not suitable, however good the fund is.',
+'A commitment is not an investment. The client must keep money ready for calls, and it takes years until the target share is reached.',
+'What happens if a client cannot pay a capital call?','The contract can include heavy penalties, even the loss of part or all of the stake.'],
+['m11',1,'What is the difference between venture capital, growth equity and buyouts?',
+'It depends on the stage of the company. Venture capital invests in young firms, often without profit. Most fail, and a few big winners must pay for all the rest. Growth equity buys a minority stake in a company that already works and needs money to expand, usually with little debt. Buyout funds take control of mature companies with stable cash flow and use debt. So risk changes from "will the product work?" to "can they pay the debt?".',
+'In venture, the spread between funds is extreme. Access to the best managers matters more than the choice of asset class.',
+'Which one suffers most when interest rates rise?','Buyouts, through expensive debt, and venture, through lower values for distant profits. Growth equity is hit too, but uses less debt.'],
+],
+ch: [
+['w1',1,'What is KYC, and what do you need to find out?',
+'KYC means "know your customer". Before opening an account, the bank must identify the client with an official document and find out who really owns the money. Then it must understand the person: job, family, where the wealth comes from, why they want this account, and what payments to expect. It also checks sanctions lists and whether the client is politically exposed. All this forms a profile, so that later an unusual payment stands out.',
+'KYC does not stop when the account opens. The profile must be kept up to date, with more frequent checks for higher-risk clients.',
+'What do you do if the client refuses to answer?','Explain why we must ask. If the answer is still missing, do not open the account, and speak with compliance.'],
+['w2',1,'Why is Switzerland a leading centre for wealth management?',
+'Mainly because of stability: a stable political system, a strong currency, reliable law and a long tradition in private banking. Clients also find skilled staff, many languages and access to global markets. Banks in Switzerland manage around CHF 10,000 billion, and a large part comes from clients abroad. The centre faces pressure: growing competition from Singapore, Hong Kong and Dubai, lower margins, and higher costs for regulation. Today, service and stability matter much more than secrecy.',
+'The number of private banks keeps falling, because small banks struggle with fixed costs. So size and focus are central topics in the industry.',
+'Which competitor worries you most?','Pick one and give a reason. For example Singapore and Hong Kong, because they are close to the new wealth in Asia.',
+'About CHF 10,100 billion by mid-2026, according to the Swiss Bankers Association. A KPMG study counted 79 private banks in May 2026. Both numbers change every year.'],
+['w3',1,'What is a beneficial owner, and why does it matter?',
+'The beneficial owner is the real person who owns or controls the money in the end, even if a company, a trust or a relative is named on the account. For an operating company, it is usually the person who holds 25% or more of the shares or votes, or controls it in another way. Banks must identify this person because criminals hide behind structures. If the bank does not know the owner, it cannot judge the risk.',
+'If nobody reaches 25% and nobody controls it another way, the bank must record the top manager. The box is never empty.',
+'What makes a structure suspicious?','Many layers in several countries with no business or tax reason, or a client who cannot explain it.',
+'Since 1 October 2026, Switzerland has a law for a federal register of beneficial owners. It is not public, and existing companies report during a transition period. Banks must still do their own checks.'],
+['w4',2,'What is a politically exposed person, and how does the bank treat them?',
+'A politically exposed person, or PEP, holds or held an important public function, for example a minister, a senior judge, or the head of a state company. Family members and close partners count too. The risk is corruption. In Switzerland, foreign PEPs are always treated as higher risk. Domestic PEPs are higher risk if there are other risk factors as well. The bank does deeper checks on the source of wealth, needs approval from senior management, and reviews the relationship regularly.',
+'Being a PEP is not a crime and not a reason to say no. It means more checks, not automatic refusal.',
+'When does a domestic PEP stop being a PEP?','In Swiss law, 18 months after leaving the function. For foreign PEPs, the law gives no such time limit.',
+'FINMA\'s revised anti-money laundering ordinance applies from 1 January 2027. Check the current text before you quote details.'],
+['w5',2,'What is the difference between source of wealth and source of funds?',
+'Source of wealth explains how the client became rich in total, for example by building and selling a company over 20 years. Source of funds explains where this particular payment comes from, for example the sale of a flat in Lugano last month. I need both. A client may have a clear history of wealth, but one transfer may still come from an unknown company. I ask for documents that fit, like a sales contract, tax papers or bank statements.',
+'The two must fit together and make sense. A teacher with CHF 8 million needs an explanation, such as an inheritance, and proof of it.',
+'Which documents would you accept for an inheritance?','A certificate of inheritance, the will or estate papers, and the bank statement that shows the transfer.'],
+['w6',3,'A long-time client suddenly receives CHF 2 million from an unknown offshore company. What do you do?',
+'I do not ignore it, and I do not accuse the client. I compare the payment with the client\'s profile, and then I ask what it is for and request documents, such as a contract. I inform compliance early and write everything down. If the explanation makes sense and is proven, we update the file. If a reasonable suspicion remains, compliance must report to the Money Laundering Reporting Office, called MROS. I never tell the client about a report.',
+'Warning the client about a report is forbidden. The relationship manager should not decide alone either. This is a job for compliance.',
+'The client brings CHF 50 million and is offended by the questions. Do you still ask?','Yes. A large client does not change the duty. I explain politely that these rules apply to everyone and protect clients as well.'],
+['w7',2,'Under FinSA, what is the difference between an appropriateness test and a suitability test?',
+'It depends on the service. If I advise on single transactions without looking at the whole portfolio, I need the appropriateness test: does the client have the knowledge and experience to understand this product? If I manage the portfolio or advise on all of it, I need the suitability test. Then I also check the financial situation and the investment goals. If the client only gives an order, with no advice, there is no test, but I must tell the client that.',
+'For professional clients, the bank can assume that they have the knowledge and can carry the risk. So the test is lighter, but the client must be classified correctly.',
+'What if the product is not suitable, but the client wants it?','Advise against it and document this. The client can still buy it on their own order. In a managed mandate, the bank must not buy it.'],
+['w8',2,'Which client categories does FinSA have, and why do they matter?',
+'There are three: retail, professional and institutional clients. Retail clients get the most protection, with full information, tests and simple product documents. Professional clients, such as large companies and pension funds with professional treasury, get less. Institutional clients, such as banks and insurers, get the least. Wealthy private clients can ask to be treated as professional. They need at least CHF 2 million in assets, or CHF 500,000 plus the right knowledge and experience.',
+'Direct property and pension claims do not count towards these limits. So someone with a big house but few investments may not qualify.',
+'Why would a client want to become professional?','To get access to products that are not offered to retail clients, such as some private market funds. The price is less protection.',
+'Limits as in FinSA, Article 5. Check the current text of the law.'],
+['w9',2,'What are FinSA and FinIA, in simple words?',
+'Both are Swiss laws in force since January 2020. FinSA, the Financial Services Act, is about behaviour towards clients: how to classify them, what to tell them, which tests to do, how to handle conflicts of interest, and which product documents are needed. FinIA, the Financial Institutions Act, is about who may do business: it sets the licence rules for portfolio managers, trustees, fund companies and securities firms. So FinSA is how you serve, and FinIA is who is allowed to.',
+'FinIA changed life for independent asset managers. They now need a FINMA licence and are checked by a supervisory organisation.',
+'How does FinSA compare with MiFID II in the EU?','Same idea, but lighter. For example, FinSA does not ban commissions for independent advice, and it asks for less detail.'],
+['w10',2,'What are retrocessions, and why are they a problem?',
+'Retrocessions are payments that a bank or adviser gets from a third party, for example a fund company, for selling its products. The problem is a conflict of interest: the adviser may recommend the fund that pays the most, not the best one for the client. Swiss courts say that in a mandate this money belongs to the client, unless the client gave it up after clear information. FinSA also requires open disclosure. Many banks now use fund classes without such payments.',
+'A general sentence in the small print is not enough. The client must know the size, or at least the range, before giving it up.',
+'How can a bank earn money without them?','With clear fees: a flat mandate fee or a paid advice package.',
+'Court practice develops over time, so check recent rulings.'],
+['w11',1,'What is the difference between a discretionary mandate, an advisory mandate and execution only?',
+'It is about who decides. In a discretionary mandate, the bank decides and trades within an agreed strategy. It suits clients with little time or interest. In an advisory mandate, the bank recommends and the client decides. It suits clients who want to be involved. With execution only, the client decides alone, and the bank only carries out orders. Fees normally fall in the same order, because the service and the responsibility become smaller.',
+'For the bank, discretionary mandates are attractive. Income is stable, one team can serve many clients, and quality is easier to control.',
+'How do you move an advisory client into a discretionary mandate?','Show the benefit for them: faster reaction, less work, clear risk limits. Do it only if it fits the client, not just because of the fee.'],
+['w12',2,'How does a private bank earn money, and what is a normal margin?',
+'There are three main sources. First, recurring fees: management, advisory and custody fees on client assets. Second, transaction income: brokerage, currency trading and structured products. Third, interest income: the margin on deposits and Lombard loans. We add these and divide by assets under management to get the revenue margin. For Swiss private banks it is roughly 0.6 to 0.9% a year. After costs, much less is left, because the cost-income ratio is often between 70 and 85%.',
+'Quality matters more than size. Recurring fees are worth more than trading income, because they come back every year.',
+'A bank has CHF 20 billion in assets and an 80 basis point margin. What is its revenue?','CHF 160 million. With an 80% cost-income ratio, profit before tax is CHF 32 million.',
+'KPMG\'s 2026 study shows revenue of CHF 21.6 billion on about CHF 3.5 trillion of assets, so about 0.62%, and a median cost-income ratio of 78.2%.'],
+['w13',3,'What changed in Swiss anti-money laundering rules in 2026?',
+'Two linked laws started on 1 October 2026. The first creates a federal register of beneficial owners. Companies must report who really owns them. The register is not public, but authorities and banks can use it. The second is the revised Anti-Money Laundering Act. It now also covers certain advisers, for example when they set up companies or help with property deals, even if they never touch the money. Limits for cash deals in precious metals and property also became stricter.',
+'Banks cannot simply trust the register. They must still identify the owner themselves, and report differences they find.',
+'Why did Switzerland do this?','To match international standards, set by the FATF, which reviews countries, and to protect the reputation of the financial centre.',
+'Very new rules with transition periods into 2027. For cash, sources agree on CHF 15,000 for precious metals and any amount for property. Check official pages before you quote details.'],
+['w14',2,'Which information must a client receive before buying an investment in Switzerland?',
+'The bank must explain who it is, which service it offers, the risks of the investment, the costs, and any conflicts of interest or payments from third parties. If it recommends a more complex product to a retail client, such as a structured product or a fund, it must provide a short key information document. This explains the product, risks and costs in simple terms. For simple shares, no such document is needed. The bank must also record the advice.',
+'Giving documents is not enough. The client must understand them. A good adviser checks by asking the client to explain the risk back.',
+'What if a client later says, "Nobody told me about the risk"?','The records decide. That is why the needs, the recommendation, the reasons and the documents given must be written down.'],
+['w15',3,'A 68-year-old retired client wants half of their savings in one barrier reverse convertible, because of the 9% coupon. What do you say?',
+'I take the wish for income seriously, but I would advise against it. Half of the savings would depend on one share and on one issuer. I would show it in francs: with CHF 400,000 invested and a 50% fall in the share, the loss is about CHF 200,000 before the coupon. Then I would ask how much income they really need, and suggest a diversified income portfolio with, at most, a small part in such products. I would document the talk.',
+'A 9% coupon when Swiss rates are near zero is not a gift. It is the market\'s price for a real chance of loss.',
+'The client says, "But my friend made good money with it." What now?','Agree that it works in quiet markets, then show one bad year with numbers. Never make the client or the friend feel stupid.'],
+['w16',1,'Is a client\'s money safe if a Swiss bank fails?',
+'We must separate deposits and securities. Cash deposits are protected up to CHF 100,000 per client and per bank. Anything above that is at risk in a bankruptcy. Securities, such as shares, bonds and fund units, belong to the client. The bank only keeps them, so they are not part of the bankruptcy and can be moved to another bank. So a wealthy client should not leave very large cash amounts at one bank.',
+'Structured products and bonds issued by the bank itself are not protected in this way. They are kept safely, but they are a claim against the failed bank.',
+'Where could a client keep CHF 5 million of cash more safely?','In several strong banks, short-term government bills, a money market fund, or fiduciary deposits after checking the risk.',
+'The limit of CHF 100,000 was still valid in 2026, according to FINMA.'],
+['w17',2,'Does Swiss banking secrecy still exist?',
+'Yes, but it has changed. Banks may not give client data to outsiders, and staff who do so can be punished. But secrecy does not protect tax fraud or money laundering. Since 2017, Switzerland collects account data under the automatic exchange of information and sends it to partner countries every year. So the tax office in a client\'s home country learns about the account. For clients living in Switzerland, domestic secrecy is still stronger. Today, discretion is a service, not a tax tool.',
+'It protects against curious outsiders, not against authorities with a legal basis, for example in a criminal case.',
+'A foreign client asks for help to hide an account from their tax office. What do you do?','Refuse clearly, because helping would be illegal, and inform compliance.',
+'The list of partner countries grows, and the exchange is being extended to crypto assets. Check the current state.'],
+['w18',3,'How are private investors taxed in Switzerland on their investments?',
+'In general, private people pay no tax on capital gains from shares and other movable assets held as private wealth. But dividends and interest are taxed as income. There is also a yearly wealth tax on net wealth, set by the canton and the commune. On Swiss dividends, 35% withholding tax is taken off first, and residents who declare the income get it back. So total return after tax depends a lot on whether it comes as gains or as income.',
+'If someone trades very often or with a lot of borrowed money, the tax office can treat them as a professional trader, and then gains are taxed.',
+'So would you prefer growth shares or dividend shares for a rich Swiss client?','Tax favours gains, but it should not lead the decision. Risk, diversification and need for income come first, and a tax adviser should confirm.',
+'Tax rules differ by canton and can change. This is general knowledge for an interview, not tax advice.'],
+['w19',2,'What does an independent asset manager do, and how is it different from a bank?',
+'An independent, or external, asset manager looks after client portfolios, but the money stays at a custodian bank. The client signs a limited power of attorney, so the manager can trade but cannot take money out. The manager offers independence and a personal relationship, and can compare several banks. The bank offers safe-keeping, trading, credit and research. Since FinIA, these managers need a FINMA licence, which raised costs, so many small firms are joining together or closing.',
+'The independent manager may still have conflicts, for example payments from the custodian bank. "Independent" is not proof of neutral advice.',
+'Why do banks like working with them?','They bring assets with little front-office cost, although the margin per franc is lower.'],
+['w20',1,'What is FINMA, and what does it do?',
+'FINMA is the Swiss Financial Market Supervisory Authority. It is independent and supervises banks, insurers, fund companies, stock exchanges and portfolio managers. It gives licences, checks that firms have enough capital and good controls, and fights money laundering. If a firm breaks the rules, FINMA can take back profits, ban people from working in top positions, or withdraw the licence. Its goals are to protect clients and to keep the financial centre stable and trusted.',
+'FINMA has no general power to fine banks. This was widely discussed after Credit Suisse, and politicians want to give it stronger tools.',
+'What is the difference between FINMA and the Swiss National Bank?','FINMA supervises individual firms. The National Bank sets interest rates and looks at the stability of the whole system.',
+'New powers for FINMA and stricter capital rules for UBS were still being debated in parliament in late 2026. Check the latest news.'],
+]};
+</script>
+<script>
+// Mental math generator. Every answer (ans) is calculated here from random numbers.
+// Each generator returns { q, unit, ans, approx, how } and v: the value you reach with the shown shortcut (used for testing).
+const MATH = {
+  pct: 'Percentages', chg: 'Percentage change', mul: 'Millions and billions', fra: 'Fractions to percentages', mar: 'Margins',
+  gro: 'Growth over years', r72: 'Rule of 72', bps: 'Basis points', bev: 'Break-even', fx: 'Currency conversion', pe: 'P/E and yield'
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rnd = (lo, hi, step = 1) => lo + step * Math.floor(Math.random() * (Math.round((hi - lo) / step) + 1));
+const clean = x => +x.toFixed(9);
+const F = (x, d = 2) => comma(clean(x), d);
+const S2 = x => +x.toPrecision(2);
+// Splits a percentage into easy blocks: 35% = 3 × 10% + 5%
+function blocks(p, base) {
+  if (p === 50) return ['Half of ' + F(base) + ' is ' + F(base / 2) + '.', base / 2];
+  if (p === 25) return ['25% is a quarter. Half of ' + F(base) + ' is ' + F(base / 2) + ', and half again is ' + F(base / 4) + '.', base / 4];
+  if (p === 75) return ['75% is all minus a quarter: ' + F(base) + ' − ' + F(base / 4) + ' = ' + F(base * .75) + '.', base * .75];
+  const t = Math.floor(p / 10), r = clean(p - t * 10), out = [], sum = [];
+  if (t) { out.push('10% is ' + F(base / 10) + (t > 1 ? ', so ' + t * 10 + '% is ' + F(base * t / 10) : '')); sum.push(base * t / 10); }
+  let left = r;
+  if (left >= 5) { out.push('5% is half of 10%' + (t ? '' : ' (' + F(base / 10) + ')') + ': ' + F(base / 20)); sum.push(base / 20); left = clean(left - 5); }
+  if (left >= 2.5) { out.push('2.5% is half of 5%: ' + F(base / 40)); sum.push(base / 40); left = clean(left - 2.5); }
+  if (left) { out.push('1% is ' + F(base / 100) + (left !== 1 ? ', so ' + F(left) + '% is ' + F(base * left / 100) : '')); sum.push(base * left / 100); }
+  const total = sum.reduce((a, b) => a + b, 0);
+  return [out.join('. ') + '.' + (sum.length > 1 ? ' Add them: ' + F(total) + '.' : ''), total];
+}
+const GEN = {
+  pct(l) {
+    const p = l === 1 ? pick([5, 10, 20, 25, 50]) : l === 2 ? pick([12, 15, 30, 35, 40, 45, 60, 75, 80]) : pick([7, 12.5, 17.5, 18, 22, 27.5, 32, 37.5, 42]);
+    const b = l === 1 ? rnd(40, 800, 20) : l === 2 ? rnd(120, 2400, 20) : rnd(1210, 9870, 10) + pick([1, 3, 7]);
+    const base = l === 3 ? S2(b) : b, [how, v] = blocks(p, base);
+    return { q: 'What is ' + p + '% of ' + F(b) + '?', unit: '', ans: b * p / 100, approx: l === 3, how: (l === 3 ? 'Round ' + F(b) + ' to ' + F(base) + '. ' : '') + how, v };
+  },
+  chg(l) {
+    if (l === 3) {
+      let a, b, c; do { a = rnd(120, 990); b = rnd(120, 1500); c = (b - a) / a * 100; } while (Math.abs(c) < 15 || c > 140 || c < -70);
+      const ten = Math.round(a / 10), d = b - a, v = d / ten * 10;
+      return { q: 'A price moves from ' + F(a) + ' to ' + F(b) + '. What is the change in percent?', unit: '%', ans: c, approx: true, neg: true,
+        how: 'The difference is ' + F(d) + '. 10% of the start is about ' + ten + '. ' + F(Math.abs(d)) + ' ÷ ' + ten + ' is about ' + F(Math.abs(d) / ten, 1) + ', so the change is about ' + F(v, 0) + '%.', v };
+    }
+    const a = l === 1 ? pick([10, 20, 50, 100, 200, 400, 500]) : pick([40, 60, 80, 120, 160, 240, 250, 300, 320, 360, 480, 640, 800]);
+    const c = l === 1 ? pick([10, 20, 30, 40, 50, 100, -10, -20, -50]) : pick([5, 15, 25, 35, 45, 60, 75, -5, -15, -25, -35, -40, -60]);
+    const b = clean(a * (1 + c / 100));
+    return { q: 'A price moves from ' + F(a) + ' to ' + F(b) + '. What is the change in percent?', unit: '%', ans: c, approx: false, neg: true,
+      how: 'Always divide by the start. The difference is ' + F(b - a) + '. 10% of ' + F(a) + ' is ' + F(a / 10) + '. ' + F(Math.abs(b - a)) + ' is ' + F(Math.abs(c) / 10) + ' times that, so ' + F(c) + '%.', v: c };
+  },
+  mul(l) {
+    const div = Math.random() < .5;
+    if (div) {
+      const [u1, u2, ur] = pick([['billion', 'million', 'thousand'], ['million', 'thousand', 'thousand'], ['billion', 'thousand', 'million'], ['billion', 'billion', '']]);
+      let a, b; if (l === 1) { b = pick([2, 3, 4, 5, 6, 8]); a = b * rnd(2, 9); } else if (l === 2) { b = rnd(12, 40, 2); a = b * pick([5, 15, 20, 25, 30]); } else { b = rnd(21, 89) / 10; a = rnd(112, 890) + pick([.3, .7]); }
+      a = clean(a); const br = l === 3 ? +b.toPrecision(1) : b, ar = l === 3 ? S2(a) : a, k = br / b, a2 = l === 3 ? S2(a * k) : a, v = a2 / br;
+      const zeros = ur ? ' ' + u1[0].toUpperCase() + u1.slice(1) + 's divided by ' + u2 + 's give ' + ur + 's.' : ' The billions cancel out.';
+      return { q: 'CHF ' + F(a) + ' ' + u1 + ' ÷ ' + F(b) + ' ' + u2 + ' = ?', unit: ur, ans: a / b, approx: l === 3,
+        how: (l === 3 ? 'Change both numbers by the same percentage: ' + F(b) + ' becomes ' + F(br) + ', so ' + F(a) + ' becomes about ' + F(a2) + '. ' : '') + F(a2) + ' ÷ ' + F(br) + ' = ' + F(v, l === 3 ? 1 : 2) + '.' + zeros, v };
+    }
+    const [u1, u2, ur] = pick([['million', '', 'million'], ['thousand', 'thousand', 'million'], ['million', 'thousand', 'billion'], ['billion', '', 'billion']]);
+    const a = l === 1 ? rnd(2, 12) : l === 2 ? pick([12, 15, 18, 24, 25, 35, 45, 60, 75]) : rnd(21, 98) + pick([.3, .4, .7]), b = l === 1 ? pick([2, 3, 4, 5, 10, 20]) : l === 2 ? pick([4, 6, 8, 12, 15, 20, 30]) : rnd(13, 49);
+    const lo = Math.floor(b / 10) * 10, ones = b - lo, ar = l === 3 ? Math.round(a) : a, v = ar * b;
+    const split = lo && ones ? 'Split ' + b + ' into ' + lo + ' and ' + ones + ': ' + F(ar) + ' × ' + lo + ' = ' + F(ar * lo) + ', ' + F(ar) + ' × ' + ones + ' = ' + F(ar * ones) + '. Together ' + F(v) + '.' : 'First the small numbers: ' + F(ar) + ' × ' + b + ' = ' + F(v) + '.';
+    return { q: F(a) + ' ' + u1 + ' × ' + b + (u2 ? ' ' + u2 : '') + ' = ?', unit: ur, ans: clean(a * b), approx: l === 3,
+      how: (l === 3 ? 'Round ' + F(a) + ' to ' + ar + '. ' : '') + split + (u2 ? ' ' + u1[0].toUpperCase() + u1.slice(1) + ' × thousand = ' + ur + '.' : ' The word "' + u1 + '" stays the same.'), v };
+  },
+  fra(l) {
+    let [n, d] = l === 1 ? pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 20]]) : l === 2 ? pick([[1, 3], [2, 3], [1, 8], [3, 8], [5, 8], [7, 8], [1, 6], [5, 6], [3, 20], [7, 20], [9, 20], [9, 25], [3, 25], [1, 40], [1, 9]]) : (() => { const d = pick([7, 9, 11, 12, 13, 14, 17, 18, 19, 23, 27, 35]); let n; do n = rnd(2, d - 1); while (n * 2 === d || n * 4 === d || n * 4 === 3 * d || n * 5 % d === 0); return [n, d]; })();
+    const ans = n / d * 100, exact = Math.abs(ans * 100 - Math.round(ans * 100)) < 1e-9, one = +(100 / d).toFixed(l === 3 ? 1 : exact ? 2 : 1), v = exact ? ans : one * n;
+    return { q: 'Write ' + n + '/' + d + ' as a percentage.', unit: '%', ans, approx: !exact,
+      how: '1/' + d + ' is ' + (exact ? '' : 'about ') + F(one) + '%, because 100 ÷ ' + d + (exact ? ' = ' : ' is about ') + F(one) + '.' + (n > 1 ? ' Times ' + n + ': ' + F(v) + '%.' : '') + (n / d > .5 && n > 1 && d - n < n ? ' Or go down from 100%: take away ' + (d - n) + ' × ' + F(one) + '%.' : ''), v };
+  },
+  mar(l) {
+    if (l === 3) {
+      const r = rnd(130, 980), m = rnd(12, 45), c = Math.round(r * (1 - m / 100)) + pick([-1, 1]), p = r - c, ten = Math.round(r / 10), v = p / ten * 10;
+      return { q: 'Revenue is CHF ' + r + ' million and costs are CHF ' + c + ' million. What is the profit margin?', unit: '%', ans: p / r * 100, approx: true, how: 'Profit is ' + r + ' − ' + c + ' = ' + p + '. 10% of revenue is about ' + ten + '. ' + p + ' ÷ ' + ten + ' is about ' + F(p / ten, 1) + ', so the margin is about ' + F(v, 0) + '%.', v };
+    }
+    const r = l === 1 ? pick([10, 20, 50, 100, 200, 500]) : pick([40, 60, 80, 120, 150, 160, 240, 250, 300, 400]), m = l === 1 ? pick([10, 20, 30, 40, 50]) : pick([5, 15, 25, 35, 45, 55, 60]), p = clean(r * m / 100);
+    if (l === 2 && Math.random() < .4) { const [how, v] = blocks(m, r); return { q: 'Revenue is CHF ' + r + ' million and the margin is ' + m + '%. How much is the profit?', unit: 'million', ans: p, approx: false, how, v }; }
+    return { q: 'Revenue is CHF ' + r + ' million and ' + (l === 1 ? 'profit is CHF ' + F(p) : 'costs are CHF ' + F(r - p)) + ' million. What is the profit margin?', unit: '%', ans: m, approx: false,
+      how: (l === 2 ? 'Profit is ' + r + ' − ' + F(r - p) + ' = ' + F(p) + '. ' : '') + 'Divide by revenue, not by costs. 10% of ' + r + ' is ' + F(r / 10) + '. ' + F(p) + ' is ' + F(m / 10) + ' times that, so ' + m + '%.', v: m };
+  },
+  gro(l) {
+    if (l === 3 && Math.random() < .5) {
+      const [k, w, db] = pick([[1.5, 'from 100 to 150', .6], [2, 'from 100 to 200', 1], [3, 'from 100 to 300', 1.6], [4, 'from 100 to 400', 2]]), n = k === 1.5 ? rnd(4, 9) : rnd(k > 2 ? 8 : 5, 14), T = n / db, v = 72 / T;
+      return { q: 'Sales grow ' + w + ' in ' + n + ' years. What is the growth per year?', unit: '%', ans: (k ** (1 / n) - 1) * 100, approx: true,
+        how: 'Count the doublings: × ' + k + ' is ' + (db % 1 ? 'about ' : '') + db + (db === 1 ? ' doubling' : ' doublings') + '. ' + (db === 1 ? 'So it doubles in ' + n + ' years.' : n + ' ÷ ' + db + ' = ' + F(T, 1) + ' years per doubling.') + ' 72 ÷ ' + F(T, 1) + ' is about ' + F(v, 1) + '%.', v };
+    }
+    const g = l === 1 ? pick([10, 20, 5]) : l === 2 ? pick([4, 5, 6, 8, 10]) : pick([3, 4, 5, 6, 7]), n = l === 1 ? 2 : l === 2 ? 3 : rnd(4, 7), a = l === 1 ? pick([100, 200, 400]) : l === 2 ? pick([100, 200, 300, 500]) : pick([100, 200, 250, 400]);
+    const ans = a * (1 + g / 100) ** n, q = 'CHF ' + a + ' million grows by ' + g + '% a year. How much is it after ' + n + ' years?';
+    if (l === 1) { const one = clean(a * (1 + g / 100)); return { q, unit: 'million', ans: clean(ans), approx: false, how: 'Year 1: ' + a + ' + ' + F(a * g / 100) + ' = ' + F(one) + '. Year 2: ' + g + '% of ' + F(one) + ' is ' + F(one * g / 100) + ', so ' + F(ans) + '.', v: ans }; }
+    const pairs = n * (n - 1) / 2, ex = clean(pairs * g * g / 100), tot = n * g + ex, v = a * (1 + tot / 100);
+    return { q, unit: 'million', ans, approx: true, how: 'Simple growth: ' + n + ' × ' + g + '% = ' + n * g + '%. Growth on growth: ' + pairs + ' × ' + g + '% of ' + g + '% = ' + F(ex, 1) + '%. Total about ' + F(tot, 1) + '%, so about ' + F(v, 0) + ' million.', v };
+  },
+  r72(l) {
+    if (l === 1) { const r = pick([2, 3, 4, 6, 8, 9, 12]); return { q: 'Money grows by ' + r + '% a year. In how many years does it double?', unit: 'years', ans: 72 / r, approx: true, how: 'Rule of 72: 72 ÷ ' + r + ' = ' + F(72 / r, 1) + ' years. The exact answer is ' + F(Math.log(2) / Math.log(1 + r / 100), 1) + '.', v: 72 / r }; }
+    if (l === 2) { const n = pick([6, 8, 9, 10, 12, 15, 18, 20, 24]); return { q: 'An investment doubles in ' + n + ' years. What is the return per year?', unit: '%', ans: 72 / n, approx: true, how: 'Rule of 72: 72 ÷ ' + n + ' = ' + F(72 / n, 1) + '%. The exact answer is ' + F((2 ** (1 / n) - 1) * 100, 1) + '%.', v: 72 / n }; }
+    const r = pick([3, 4, 6, 8, 9]), T = 72 / r, k = pick([2, 3]), a = pick([20, 50, 80, 150, 250]);
+    if (Math.random() < .5) return { q: 'At ' + r + '% a year, how many years until your money is ' + 2 ** k + ' times as much?', unit: 'years', ans: k * T, approx: true, how: '72 ÷ ' + r + ' = ' + F(T) + ' years to double. ' + 2 ** k + ' times is ' + k + ' doublings: ' + k + ' × ' + F(T) + ' = ' + F(k * T) + ' years.', v: k * T };
+    return { q: 'You invest CHF ' + a + ',000 at ' + r + '% for ' + F(k * T) + ' years. Roughly how much do you have?', unit: 'thousand', ans: a * 2 ** k, approx: true, how: '72 ÷ ' + r + ' = ' + F(T) + ' years to double. ' + F(k * T) + ' years is ' + k + ' doublings, so ' + a + ' × ' + 2 ** k + ' = ' + F(a * 2 ** k) + ' thousand.', v: a * 2 ** k };
+  },
+  bps(l) {
+    if (l === 2 && Math.random() < .4) { const m = pick([2, 4, 5, 8, 10, 20, 25, 40]), b = pick([15, 20, 30, 40, 60, 75, 90]), f = m * b / 10; return { q: 'The fee is CHF ' + F(f * 1000) + ' on CHF ' + m + ' million. How many basis points is that?', unit: 'bp', ans: b, approx: false, how: '1 basis point of 1 million is CHF 100, so 1 bp of ' + m + ' million is CHF ' + F(m * 100) + '. ' + F(f * 1000) + ' ÷ ' + F(m * 100) + ' = ' + b + '.', v: b }; }
+    const b = l === 1 ? pick([10, 25, 50, 100]) : l === 2 ? pick([15, 30, 35, 45, 60, 75, 85]) : pick([17, 23, 37, 43, 58, 62, 87]), m = l === 1 ? pick([1, 2, 4, 5, 10, 20]) : l === 2 ? pick([4, 6, 8, 12, 20, 40, 80]) : rnd(13, 96), ans = clean(m * b / 10);
+    const br = l === 3 ? Math.round(b / 5) * 5 : b, mr = l === 3 ? Math.round(m * b / br) : m, v = l === 3 ? mr * br / 10 : ans;
+    return { q: 'How much is ' + b + ' basis points on CHF ' + m + ' million?', unit: 'thousand', ans, approx: l === 3,
+      how: '1 basis point of 1 million is CHF 100. ' + (l === 3 ? 'Make it easier: about ' + br + ' bp on ' + mr + ' million. ' : '') + (l === 3 ? mr : m) + ' × ' + br + ' = ' + F((l === 3 ? mr : m) * br) + ', times 100 is ' + F(v * 1000) + ', so ' + F(v) + ' thousand.', v };
+  },
+  bev(l) {
+    if (l === 3) { const m = pick([15, 30, 35, 40, 45, 60, 65]), f = rnd(21, 98) / 10, one = 100 / m, v = f * +one.toFixed(1); return { q: 'Fixed costs are CHF ' + F(f) + ' million. A company keeps ' + m + '% of each franc of revenue after variable costs. Which revenue is needed to break even?', unit: 'million', ans: f / (m / 100), approx: true, how: 'Divide fixed costs by the margin. 1 ÷ ' + m + '% is about ' + F(+one.toFixed(1)) + '. ' + F(f) + ' × ' + F(+one.toFixed(1)) + ' is about ' + F(v, 1) + ' million.', v }; }
+    const u = l === 1 ? pick([5, 10, 20, 25, 50]) : pick([12, 15, 30, 35, 40, 45, 60]), n = l === 1 ? pick([100, 200, 300, 400, 500, 1000]) : rnd(120, 900, 20), c = l === 1 ? pick([5, 10, 20, 30]) : rnd(8, 85, 1), f = u * n;
+    return { q: 'Fixed costs: CHF ' + F(f) + '. Price: CHF ' + (c + u) + '. Variable cost: CHF ' + c + '. How many units to break even?', unit: 'units', ans: n, approx: false, how: 'Profit per unit is ' + (c + u) + ' − ' + c + ' = ' + u + '. Fixed costs ÷ profit per unit: ' + F(f) + ' ÷ ' + u + ' = ' + F(n) + (f % 100 === 0 && u % 10 === 0 ? '. First cut a zero from both: ' + F(f / 10) + ' ÷ ' + u / 10 : '') + '.', v: n };
+  },
+  fx(l) {
+    const cur = pick(['EUR', 'USD']);
+    if (l === 1) { const r = pick([.8, .9, .95, 1.1]), a = pick([100, 200, 300, 400, 500, 1000, 2000]), d = clean(1 - r); return { q: '1 ' + cur + ' = CHF ' + r.toFixed(2) + '. How many francs do you get for ' + cur + ' ' + F(a) + '?', unit: 'CHF', ans: clean(a * r), approx: false, how: r.toFixed(2) + ' means ' + F(Math.abs(d) * 100) + '% ' + (d > 0 ? 'less' : 'more') + '. ' + F(Math.abs(d) * 100) + '% of ' + F(a) + ' is ' + F(Math.abs(d) * a) + ', so ' + F(a * r) + '.', v: a * r }; }
+    if (l === 2) { const r = pick([.8, .9, .95, 1.2, 1.25]), f = pick([200, 300, 400, 600, 800, 1200, 1500, 2000]), c = clean(f * r); const h = { .8: ['Dividing by 0.80 is the same as × 1.25: add a quarter.'], 1.25: ['Dividing by 1.25 is the same as × 0.80: take off a fifth.'] }[r] || ['Move the decimal point in both numbers: ' + F(c * 100) + ' ÷ ' + F(r * 100) + '.'];
+      return { q: '1 ' + cur + ' = CHF ' + r.toFixed(2) + '. How many ' + cur + ' do you get for CHF ' + F(c) + '?', unit: cur, ans: f, approx: false, how: 'From francs to ' + cur + ' you divide. ' + h[0] + ' That gives ' + F(f) + '.', v: f }; }
+    const r = pick([.78, .83, .87, .91, .93, .94, .96]), a = rnd(1200, 9800, 50), d = clean(1 - r);
+    if (Math.random() < .5) { const ar = S2(a), dr = Math.round(d * 100), v = ar * (1 - d); return { q: '1 ' + cur + ' = CHF ' + r.toFixed(2) + '. How many francs do you get for ' + cur + ' ' + F(a) + '?', unit: 'CHF', ans: a * r, approx: true, how: (ar === a ? 'Take off ' : 'Round to ' + F(ar) + ' and take off ') + dr + '%. 1% is ' + F(ar / 100) + ', so ' + dr + '% is ' + F(ar * d) + '. Result: about ' + F(v, 0) + '.', v }; }
+    const add = Math.round((d + d * d) * 100), v = a * (1 + add / 100); return { q: '1 ' + cur + ' = CHF ' + r.toFixed(2) + '. How many ' + cur + ' do you get for CHF ' + F(a) + '?', unit: cur, ans: a / r, approx: true, how: 'Francs to ' + cur + ': divide, so the number gets bigger. Dividing by ' + r.toFixed(2) + ' adds a bit more than ' + Math.round(d * 100) + '%, about ' + add + '%. ' + F(a) + ' + ' + F(a * add / 100, 0) + ' = about ' + F(v, 0) + '.', v };
+  },
+  pe(l) {
+    if (l === 1) {
+      if (Math.random() < .5) { const e = pick([2, 3, 4, 5, 8]), k = pick([8, 10, 12, 15, 20, 25]); return { q: 'The share price is CHF ' + e * k + ' and earnings per share are CHF ' + e + '. What is the P/E?', unit: '×', ans: k, approx: false, how: 'Price ÷ earnings: ' + e * k + ' ÷ ' + e + ' = ' + k + '. Check: ' + k + ' × ' + e + ' = ' + e * k + '.', v: k }; }
+      const p = pick([50, 100, 200, 400]), y = pick([1, 2, 3, 4, 5]), d = p * y / 100; return { q: 'The share price is CHF ' + p + ' and the dividend is CHF ' + F(d) + '. What is the dividend yield?', unit: '%', ans: y, approx: false, how: '1% of ' + p + ' is ' + F(p / 100) + '. ' + F(d) + ' is ' + y + ' times that, so ' + y + '%.', v: y };
+    }
+    if (l === 2) {
+      const t = rnd(1, 3);
+      if (t === 1) { const k = pick([8, 10, 12.5, 16, 20, 25, 40, 50]); return { q: 'A share has a P/E of ' + k + '. What is the earnings yield?', unit: '%', ans: 100 / k, approx: false, how: 'Turn the P/E around: 100 ÷ ' + k + ' = ' + F(100 / k) + '%.' + (k === 16 ? ' Easier in two steps: 100 ÷ 8 = 12.5, and half of that is 6.25.' : ''), v: 100 / k }; }
+      if (t === 2) { const k = pick([12, 15, 18, 20, 24]), e = pick([1.5, 2.5, 3.5, 4.5, 6]); return { q: 'Earnings per share are CHF ' + F(e) + ' and the fair P/E is ' + k + '. What is the fair share price?', unit: 'CHF', ans: k * e, approx: false, how: k + ' × ' + F(e) + ': first ' + k + ' × ' + Math.floor(e) + ' = ' + k * Math.floor(e) + (e % 1 ? ', plus half of ' + k + ' = ' + F(k / 2) + ', together ' + F(k * e) : '') + '.', v: k * e }; }
+      const p = pick([40, 60, 80, 120, 150, 250]), y = pick([1.5, 2.5, 3.5, 4.5]); return { q: 'The share price is CHF ' + p + ' and the dividend yield is ' + y + '%. How much is the dividend per share?', unit: 'CHF', ans: clean(p * y / 100), approx: false, how: '1% of ' + p + ' is ' + F(p / 100) + '. Times ' + y + ' = ' + F(p * y / 100) + '.', v: p * y / 100 };
+    }
+    if (Math.random() < .5) { const e = rnd(21, 89) / 10, k = rnd(11, 34), p = Math.round(e * k) + pick([1, 2]), er = Math.round(e * 2) / 2, pr = Math.round(p * er / e), v = pr / er; return { q: 'The share price is CHF ' + p + ' and earnings per share are CHF ' + F(e) + '. What is the P/E?', unit: '×', ans: p / e, approx: true, how: (er === e ? '' : 'Move both by the same percentage: ' + F(e) + ' to ' + F(er) + ', and ' + p + ' to about ' + pr + '. ') + pr + ' ÷ ' + F(er) + ' is about ' + F(v, 1) + '.', v }; }
+    const k = pick([11, 13, 14, 15, 17, 18, 22, 24, 27, 30, 35]), one = +(100 / k).toFixed(1); return { q: 'A share has a P/E of ' + k + '. What is the earnings yield?', unit: '%', ans: 100 / k, approx: true, how: 'Turn it around: 100 ÷ ' + k + '. ' + k + ' × ' + Math.floor(100 / k) + ' = ' + k * Math.floor(100 / k) + ', so it is between ' + Math.floor(100 / k) + ' and ' + Math.ceil(100 / k) + ': about ' + F(one) + '%.', v: one };
+  }
+};
+const makeMath = (type, level) => ({ type, level, ...GEN[type](level) });
+const mathOK = (x, m) => m.approx ? Math.abs(x - m.ans) <= Math.abs(m.ans) * .05 + 1e-9 : Math.abs(x - m.ans) < .005;
+</script>
+<script>
+// Estimation questions. The app calculates every step from the assumptions, so the sums always match.
+// a: [key, value, unit, label, 1 if it is a rough public figure]   s: [key, label, formula, unit]   last step = the answer
+// u: unit of the answer   r: sensible range [low, high]   k: sanity check; {formula|unit} is calculated by the app
+const CATS = { fit: 'How many fit', size: 'Market size', vol: 'Daily volume', rev: 'Business revenue', biz: 'Business cases' };
+const EST = [
+{id:'f1',c:'fit',q:'How many tennis balls fit in a city bus?',u:'balls',h:'Find the usable space in the bus, take off the gaps between the balls, then divide by the volume of one ball.',
+ a:[['bus',69,'m³','Inside of a 12 m bus: about 12 × 2.5 × 2.3 m'],['free',.75,'%','Share left after seats, engine and driver area'],['pack',.64,'%','Share really filled when balls are poured in'],['ball',.000157,'m³','One ball, 6.7 cm wide: about 157 cm³']],
+ s:[['space','Usable space','bus*free','m³'],['full','Space filled by balls','space*pack','m³'],['x','Balls','full/ball','balls']],r:[130000,320000],
+ k:'One cubic metre holds about {pack/ball|n} balls. A bus with about {space|n} usable cubic metres gives the same size of answer.'},
+{id:'f2',c:'fit',q:'How many table tennis balls fit in one railway carriage?',u:'balls',h:'Usable space in the carriage, times how tightly balls pack, divided by the volume of one ball.',
+ a:[['car',131,'m³','Inside of a carriage: about 22 × 2.7 × 2.2 m'],['free',.75,'%','Share left after seats, toilets and tables'],['pack',.64,'%','Share filled when balls are poured in'],['ball',.0000335,'m³','One ball, 4 cm wide: about 33.5 cm³']],
+ s:[['space','Usable space','car*free','m³'],['full','Space filled by balls','space*pack','m³'],['x','Balls','full/ball','balls']],r:[1200000,3000000],
+ k:'A 4 cm ball has roughly one fifth of the volume of a tennis ball, so expect about five times as many balls per cubic metre: {pack/ball|n}.'},
+{id:'f3',c:'fit',q:'How many golf balls would fill a 25-metre swimming pool?',u:'balls',h:'Volume of the pool, times how tightly balls pack, divided by the volume of one ball.',
+ a:[['len',25,'m','Length'],['wid',12.5,'m','Width: five lanes of 2.5 m'],['dep',1.8,'m','Average depth'],['pack',.64,'%','Share filled when balls are poured in'],['ball',.0000407,'m³','One ball, 4.27 cm wide: about 41 cm³']],
+ s:[['pool','Pool volume','len*wid*dep','m³'],['full','Space filled by balls','pool*pack','m³'],['x','Balls','full/ball','balls']],r:[6000000,13000000],
+ k:'One cubic metre holds about {pack/ball|n} balls, and the pool has about {pool|n} cubic metres.'},
+{id:'f4',c:'fit',q:'How many people could stand on Sechseläutenplatz in Zurich for an open-air concert?',u:'people',h:'Area of the square, minus stage and safety areas, times people per square metre.',
+ a:[['area',16000,'m²','Size of the square',1],['use',.7,'%','Share left after stage, exits and stands'],['den',2.5,'people per m²','Comfortable standing crowd']],
+ s:[['free','Area for people','area*use','m²'],['x','People','free*den','people']],r:[18000,40000],
+ k:'Letzigrund stadium takes about 26,000 people for football, so a full square of similar size is believable.'},
+{id:'f5',c:'fit',q:'How many 1 kg gold bars can you really carry in the boot of a small car?',u:'bars',h:'Do it twice: once by space and once by weight. The smaller number is the answer.',
+ a:[['boot',350,'litres','Size of the boot'],['pack',.9,'%','Bars stack well'],['bar',.0518,'litres','One bar: 1 kg ÷ 19.3 kg per litre'],['load',400,'kg','Weight a small car can carry besides the driver'],['kg',1,'kg','Weight of one bar']],
+ s:[['bysp','Limit by space','boot*pack/bar','bars'],['x','Limit by weight (the real one)','load/kg','bars']],r:[300,600],
+ k:'By space alone, the gold would weigh {bysp/1000|n} tonnes, more than the car itself. Weight is clearly the limit.'},
+{id:'f6',c:'fit',q:'How many 100-franc notes fit in a briefcase?',u:'notes',h:'Volume of the case, divided by the volume of one note, with a little lost space.',
+ a:[['box',9600,'cm³','Inside of the case: 40 × 30 × 8 cm'],['pack',.85,'%','Share filled, notes in bundles'],['note',1.11,'cm³','One note: 14.4 × 7.0 × 0.011 cm']],
+ s:[['full','Space for notes','box*pack','cm³'],['x','Notes','full/note','notes']],r:[5000,10000],
+ k:'That is about CHF {x*100|n}. A note weighs about 1 gram, so the money weighs around {x/1000|n} kg, which you can carry.'},
+{id:'f7',c:'fit',q:'How many cars can park on a football pitch, if every car must be able to drive out?',u:'cars',h:'Area of the pitch divided by the area per car, including the driving lanes.',
+ a:[['len',105,'m','Length of the pitch'],['wid',68,'m','Width of the pitch'],['car',25,'m²','Per car: 12.5 m² to park and the same again for lanes']],
+ s:[['area','Pitch area','len*wid','m²'],['x','Cars','area/car','cars']],r:[200,400],
+ k:'Without lanes, about {area/12.5|n} cars would fit, but most could not get out. Half of that is reasonable.'},
+{id:'f8',c:'fit',q:'How many suitcases fit in the hold of a short-distance plane, such as an Airbus A320?',u:'suitcases',h:'Volume of the hold, minus lost space, divided by the volume of one suitcase.',
+ a:[['hold',37,'m³','Volume of the hold',1],['pack',.75,'%','Share filled, because the hold is curved'],['bag',.09,'m³','A large suitcase: 70 × 45 × 28 cm']],
+ s:[['full','Space for bags','hold*pack','m³'],['x','Suitcases','full/bag','suitcases']],r:[200,400],
+ k:'The plane has about 180 seats, so this is {x/180|n} suitcases per passenger. That is enough, because many people travel with hand luggage only.'},
+{id:'f9',c:'fit',q:'How many 100 g chocolate bars fit in a 20-foot shipping container?',u:'bars',h:'Volume of the container, minus lost space, divided by the volume of one packed bar. Then check the weight.',
+ a:[['box',33,'m³','Inside of a 20-foot container',1],['pack',.8,'%','Share filled with boxes'],['bar',.00013,'m³','One packed bar: about 130 cm³']],
+ s:[['full','Space for chocolate','box*pack','m³'],['x','Bars','full/bar','bars']],r:[140000,280000],
+ k:'The chocolate weighs about {x*0.1/1000|n} tonnes. A container can carry somewhat more than 20 tonnes, so it works, but only just.'},
+{id:'f10',c:'fit',q:'How many desks fit on a bank office floor of 1,000 m²?',u:'desks',h:'Take off stairs, toilets and meeting rooms, then divide by the space each desk needs.',
+ a:[['floor',1000,'m²','Size of the floor'],['use',.75,'%','Share left for work areas'],['desk',8,'m²','Per desk, including space to walk']],
+ s:[['free','Area for desks','floor*use','m²'],['x','Desks','free/desk','desks']],r:[65,130],
+ k:'That is {floor/x|n} m² of total floor per desk. Modern offices often plan roughly 10 to 15 m².'},
+
+{id:'k1',c:'size',q:'How big is the Swiss ski rental market in one winter, in CHF?',u:'CHF',h:'Skier days in Switzerland, times the share on rented equipment, times the rental price per day.',
+ a:[['days',25700000,'days','Skier days in one winter (2025/26)',1],['rent',.3,'%','Share of days on rented equipment'],['price',45,'CHF','Average rental price per day, all ages']],
+ s:[['rd','Rental days','days*rent','days'],['x','Market size','rd*price','CHF']],r:[200e6,500e6],
+ k:'That is about CHF {x/days|n} for each skier day. A day pass costs far more, so rental as a smaller part of the ski budget makes sense.'},
+{id:'k2',c:'size',q:'How much do people spend per year on coffee in Swiss cafés, restaurants and stations?',u:'CHF',h:'Coffee drinkers, times cups bought outside home per day, times days, times price.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['drink',.75,'%','Share who drink coffee'],['cups',.3,'cups','Cups bought outside home per day'],['price',4.5,'CHF','Average price per cup']],
+ s:[['ppl','Coffee drinkers','pop*drink','people'],['yr','Cups per year','ppl*cups*365','cups'],['x','Market size','yr*price','CHF']],r:[2e9,5e9],
+ k:'Per coffee drinker, this is about CHF {x/ppl/12|n} a month, or about two cups a week.'},
+{id:'k3',c:'size',q:'How big is the Swiss fitness club market per year?',u:'CHF',h:'Adults, times the share with a membership, times the yearly price.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['adult',.8,'%','Share of adults'],['mem',.18,'%','Adults with a membership'],['price',750,'CHF','Average yearly price']],
+ s:[['ad','Adults','pop*adult','people'],['m','Members','ad*mem','people'],['x','Market size','m*price','CHF']],r:[.6e9,1.6e9],
+ k:'If one club has about 1,000 members, the country needs about {m/1000|n} clubs, or one for every {pop/(m/1000)|n} people. That feels right.'},
+{id:'k4',c:'size',q:'How big is the Swiss market for new bicycles per year, including e-bikes?',u:'CHF',h:'Bikes sold per year, from the population and how often people replace a bike, times the average price.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['own',.5,'%','Share of people who have a bike in use'],['life',12,'years','Years before a bike is replaced'],['price',2300,'CHF','Average price, mix of children\'s bikes, normal bikes and e-bikes']],
+ s:[['bikes','Bikes in use','pop*own','bikes'],['sold','Sold per year','bikes/life','bikes'],['x','Market size','sold*price','CHF']],r:[.5e9,1.4e9],
+ k:'That is one new bike per year for about every {pop/sold|n} people. For a country that likes cycling, this is plausible.'},
+{id:'k5',c:'size',q:'How much cheese for fondue do people in Switzerland buy per year, in CHF?',u:'CHF',h:'People, times fondue meals per year, times cheese per meal, times price per kilo.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['meals',4,'meals','Fondue meals per person and year, children included'],['kg',.2,'kg','Cheese per person and meal'],['price',22,'CHF','Price per kilo']],
+ s:[['tot','Cheese in kilos','pop*meals*kg','kg'],['x','Market size','tot*price','CHF']],r:[90e6,260e6],
+ k:'It means {tot/pop|n} kg per person and year. The Swiss eat more than 20 kg of cheese a year in total, so a few percent for fondue fits.'},
+{id:'k6',c:'size',q:'How much interest do Swiss households pay on home mortgages in one year?',u:'CHF',h:'Households who own a home, times those with a mortgage, times the average loan, times the interest rate.',
+ a:[['hh',4100000,'households','Households in Switzerland',1],['own',.36,'%','Share who own their home',1],['mort',.85,'%','Owners with a mortgage'],['loan',700000,'CHF','Average mortgage'],['rate',.015,'%','Average interest rate']],
+ s:[['b','Households with a mortgage','hh*own*mort','households'],['debt','Total mortgages','b*loan','CHF'],['x','Interest per year','debt*rate','CHF']],r:[8e9,20e9],
+ k:'Total mortgages of CHF {debt|n} are about as large as the yearly output of the Swiss economy. Switzerland is known for very high mortgage debt, so this fits.'},
+{id:'k7',c:'size',q:'How big is the Swiss hairdressing market per year?',u:'CHF',h:'People, times visits per year, times the average price. Remember that men, women and children pay different prices.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['vis',4.5,'visits','Average visits per person and year'],['price',60,'CHF','Average price per visit']],
+ s:[['v','Visits per year','pop*vis','visits'],['x','Market size','v*price','CHF']],r:[1.5e9,3.8e9],
+ k:'If a hairdresser brings in about CHF 90,000 a year, the market supports {x/90000|n} full-time jobs. One per {pop/(x/90000)|n} people is plausible.'},
+{id:'k8',c:'size',q:'How much do Swiss dog owners spend on dog food per year?',u:'CHF',h:'Number of dogs, times food per day, times 365, times price per kilo.',
+ a:[['dogs',550000,'dogs','Dogs in Switzerland',1],['kg',.3,'kg','Food per dog and day'],['price',6,'CHF','Average price per kilo, dry and wet food']],
+ s:[['tot','Food per year in kilos','dogs*kg*365','kg'],['x','Market size','tot*price','CHF']],r:[200e6,600e6],
+ k:'Per dog, this is about CHF {x/dogs/12|n} a month. For a mid-size dog, that is realistic.'},
+{id:'k9',c:'size',q:'How big is the Swiss smartphone market per year?',u:'CHF',h:'People with a phone, divided by how many years they keep it, times the average price.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['own',.88,'%','Share with a smartphone'],['life',3.5,'years','Years a phone is kept'],['price',700,'CHF','Average price']],
+ s:[['ph','Phones in use','pop*own','phones'],['sold','Sold per year','ph/life','phones'],['x','Market size','sold*price','CHF']],r:[1e9,2.5e9],
+ k:'It is about CHF {x/ph|n} per user and year, less than many people pay for their phone contract.'},
+{id:'k10',c:'size',q:'How much is all the electricity for electric cars in Switzerland worth per year?',u:'CHF',h:'Electric cars, times distance per year, times energy per kilometre, times price.',
+ a:[['cars',4800000,'cars','Cars in Switzerland',1],['ev',.06,'%','Share of fully electric cars'],['km',12000,'km','Distance per car and year'],['kwh',.2,'kWh','Energy per kilometre, with losses'],['price',.3,'CHF','Average price per kWh, home and public charging']],
+ s:[['e','Electric cars','cars*ev','cars'],['en','Energy per year','e*km*kwh','kWh'],['x','Market size','en*price','CHF']],r:[120e6,360e6],
+ k:'Per car, this is CHF {x/e|n} a year. A petrol car needs roughly CHF 1,400 for the same distance, so half of that is believable.'},
+{id:'k11',c:'size',q:'How much yearly revenue could digital investment services (robo-advisers) make in Switzerland?',u:'CHF',h:'Adults with savings to invest, times those who would use an app, times the average amount, times the fee.',
+ a:[['ad',7300000,'people','Adults in Switzerland',1],['sav',.6,'%','Adults with money to invest'],['use',.08,'%','Those who use a digital service'],['amt',35000,'CHF','Average amount invested'],['fee',.006,'%','Yearly fee']],
+ s:[['cl','Clients','ad*sav*use','people'],['aum','Money invested','cl*amt','CHF'],['x','Revenue pool','aum*fee','CHF']],r:[40e6,150e6],
+ k:'The assets of CHF {aum|n} are tiny next to about CHF 10,000 billion in Swiss banks. So this market is small, and one provider alone will find it hard to earn money.'},
+
+{id:'d1',c:'vol',q:'How many coffees are sold in the city of Zurich on a normal working day?',u:'cups',h:'People in the city during the day (residents plus commuters), times cups bought outside home.',
+ a:[['res',450000,'people','Residents of the city',1],['com',220000,'people','Commuters, students and visitors'],['cup',.45,'cups','Cups bought per person and day']],
+ s:[['ppl','People in the city','res+com','people'],['x','Cups per day','ppl*cup','cups']],r:[180000,450000],
+ k:'If one café or bakery sells 200 cups a day, Zurich needs about {x/200|n} places that sell coffee. With restaurants, kiosks and canteens, this works.'},
+{id:'d2',c:'vol',q:'How many people use Zurich main station on a normal weekday?',u:'people',h:'Number of trains per day, times the people who get on or off each train.',
+ a:[['tracks',26,'tracks','Platform tracks',1],['tph',6,'trains','Trains per track and hour'],['hrs',18,'hours','Busy hours per day'],['pax',150,'people','People getting on or off per train']],
+ s:[['tr','Trains per day','tracks*tph*hrs','trains'],['x','People per day','tr*pax','people']],r:[280000,600000],
+ k:'It is close to the city\'s population of about 450,000. For the biggest station in the country, this is a good order of size.'},
+{id:'d3',c:'vol',q:'How many pizzas are eaten in Switzerland per day?',u:'pizzas',h:'People, times pizzas per month, divided by 30. Include frozen and delivered pizza.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['mon',2,'pizzas','Pizzas per person and month']],
+ s:[['m','Pizzas per month','pop*mon','pizzas'],['x','Pizzas per day','m/30','pizzas']],r:[350000,1100000],
+ k:'So on an average day, about one person in {pop/x|n} eats a pizza. That sounds right.'},
+{id:'d4',c:'vol',q:'How many payments by card or mobile phone are made in Switzerland per day?',u:'payments',h:'People who pay by card or phone, times payments per person and day.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['use',.85,'%','Share who pay by card or phone'],['num',1.3,'payments','Payments per person and day']],
+ s:[['ppl','Users','pop*use','people'],['x','Payments per day','ppl*num','payments']],r:[6e6,16e6],
+ k:'It gives {x*365|n} payments a year, or about {num*7|n} a week for each user. Lunch, groceries and tickets quickly add up to that.'},
+{id:'d5',c:'vol',q:'How many vehicles drive through the Gotthard road tunnel per day?',u:'vehicles',h:'Vehicles per hour in each direction in busy hours and in quiet hours, added together. The old tunnel has one lane each way.',
+ a:[['dir',2,'directions','Directions, one lane each'],['bh',10,'hours','Busy hours'],['bv',750,'vehicles','Vehicles per lane in a busy hour'],['qh',14,'hours','Quiet hours'],['qv',100,'vehicles','Vehicles per lane in a quiet hour']],
+ s:[['b','Busy hours','dir*bh*bv','vehicles'],['q','Quiet hours','dir*qh*qv','vehicles'],['x','Vehicles per day','b+q','vehicles']],r:[11000,26000],
+ k:'In busy hours, it means one car every {3600/bv|n} seconds per lane. A single lane can hardly take more, so the answer cannot be much higher.'},
+{id:'d6',c:'vol',q:'How many croissants (Gipfeli) are sold in Switzerland per day?',u:'croissants',h:'People, times the share who buy one on a given day.',
+ a:[['pop',9100000,'people','People living in Switzerland',1],['week',.8,'croissants','Croissants per person and week']],
+ s:[['w','Croissants per week','pop*week','croissants'],['x','Croissants per day','w/7','croissants']],r:[600000,2000000],
+ k:'If about 6,000 bakeries, shops and cafés sell them, each sells about {x/6000|n} a day. That is realistic.'},
+{id:'d7',c:'vol',q:'How many passengers use Zurich Airport on an average day?',u:'passengers',h:'Take-offs and landings per day, times seats per plane, times how full the planes are.',
+ a:[['mov',720,'flights','Take-offs and landings per day'],['seat',155,'seats','Average seats per plane'],['load',.8,'%','Share of seats filled']],
+ s:[['pp','Passengers per flight','seat*load','passengers'],['x','Passengers per day','mov*pp','passengers']],r:[65000,120000],
+ k:'Over a year this is {x*365|n} passengers. The airport reports a little over 30 million, so it fits.'},
+{id:'d8',c:'vol',q:'How many parcels are delivered in Switzerland per working day?',u:'parcels',h:'Households, times parcels per year, divided by the number of delivery days.',
+ a:[['hh',4100000,'households','Households in Switzerland',1],['par',55,'parcels','Parcels per household and year, about one a week'],['day',300,'days','Delivery days per year']],
+ s:[['yr','Parcels per year','hh*par','parcels'],['x','Parcels per day','yr/day','parcels']],r:[450000,1200000],
+ k:'If one driver delivers 150 parcels a day, it needs {x/150|n} drivers. For a country with 9 million people, that is reasonable.'},
+{id:'d9',c:'vol',q:'How many haircuts are done in the city of Zurich per day?',u:'haircuts',h:'People who get their hair cut in the city, times visits per year, divided by opening days.',
+ a:[['res',450000,'people','Residents of the city',1],['ext',1.2,'times','Factor for commuters who go in the city'],['vis',5,'visits','Visits per person and year'],['day',300,'days','Opening days per year']],
+ s:[['yr','Haircuts per year','res*ext*vis','haircuts'],['x','Haircuts per day','yr/day','haircuts']],r:[5000,15000],
+ k:'With 8 clients per hairdresser and day, the city needs about {x/8|n} hairdressers at work. With several on many streets, this is plausible.'},
+{id:'d10',c:'vol',q:'A Swiss private bank has 200 relationship managers. How many client meetings take place per day?',u:'meetings',h:'Clients per relationship manager, times meetings per client and year, divided by working days.',
+ a:[['rm',200,'managers','Relationship managers, from the question'],['cl',60,'clients','Client groups per manager'],['mt',6,'meetings','Meetings and long calls per client and year'],['day',220,'days','Working days per year']],
+ s:[['c','Clients','rm*cl','clients'],['yr','Meetings per year','c*mt','meetings'],['x','Meetings per day','yr/day','meetings']],r:[180,550],
+ k:'That is {x/rm|n} meetings per manager and day. It leaves time for preparation, compliance work and new clients.'},
+{id:'d11',c:'vol',q:'How many rides does a modern 6-person chairlift give on a busy day?',u:'rides',h:'Places per hour, times opening hours, times how full the chairs are.',
+ a:[['seat',6,'people','People per chair'],['ch',400,'chairs','Chairs per hour, one every 9 seconds'],['hrs',7,'hours','Opening hours'],['load',.55,'%','Average share of seats used']],
+ s:[['cap','Places per hour','seat*ch','places'],['x','Rides per day','cap*hrs*load','rides']],r:[5500,14000],
+ k:'If one skier takes this lift 5 times a day, it serves about {x/5|n} skiers. For one lift in a larger resort, this works.'},
+
+{id:'r1',c:'rev',q:'A Swiss private bank manages CHF 50 billion. What is its yearly revenue?',u:'CHF',h:'Split the assets by type of service, use a different margin for each part, and add them up.',
+ a:[['aum',50e9,'CHF','Assets, from the question'],['d',.25,'%','Share in discretionary mandates'],['dm',.01,'%','Margin on discretionary'],['v',.35,'%','Share in advisory mandates'],['vm',.007,'%','Margin on advisory'],['e',.4,'%','Share in execution only and deposits'],['em',.004,'%','Margin on execution only and deposits']],
+ s:[['rd','Discretionary','aum*d*dm','CHF'],['rv','Advisory','aum*v*vm','CHF'],['re','Execution only and deposits','aum*e*em','CHF'],['x','Revenue','rd+rv+re','CHF']],r:[270e6,450e6],
+ k:'This is a margin of {x/aum|%} on all assets. In KPMG\'s 2026 study, Swiss private banks together earned CHF 21.6 billion on about CHF 3.5 trillion, which is {21.6/3500|%}.'},
+{id:'r2',c:'rev',q:'What is the total yearly revenue of all Swiss private banks together?',u:'CHF',h:'Total assets of all private banks, times the average revenue margin.',
+ a:[['aum',3.5e12,'CHF','Assets of Swiss private banks in 2025',1],['m',.0065,'%','Average revenue margin']],
+ s:[['x','Revenue','aum*m','CHF']],r:[17e9,31e9],
+ k:'With 79 banks in the market, the average is CHF {x/79|n} per bank, but a few large ones earn most of it. KPMG reported CHF 21.6 billion for 2025.'},
+{id:'r3',c:'rev',q:'What is the yearly revenue of a busy café in Zurich main station?',u:'CHF',h:'Customers per hour, times opening hours, times spending per customer, times days per year.',
+ a:[['cu',60,'customers','Average customers per hour'],['hrs',14,'hours','Opening hours'],['sp',9,'CHF','Average spending'],['day',360,'days','Days open']],
+ s:[['cd','Customers per day','cu*hrs','customers'],['rd','Revenue per day','cd*sp','CHF'],['x','Revenue per year','rd*day','CHF']],r:[1.7e6,4.2e6],
+ k:'It means one customer per minute. With two tills and a queue at 7:30, this is realistic, although quiet hours pull the average down.'},
+{id:'r4',c:'rev',q:'What is the yearly revenue of a fast-food restaurant in the centre of a Swiss city?',u:'CHF',h:'Customers per day, times the average bill, times days per year.',
+ a:[['cu',900,'customers','Customers per day'],['sp',16,'CHF','Average spending per customer'],['day',360,'days','Days open']],
+ s:[['rd','Revenue per day','cu*sp','CHF'],['x','Revenue per year','rd*day','CHF']],r:[3.2e6,7.5e6],
+ k:'Over 15 opening hours, it means {cu/15|n} customers an hour. With delivery and self-order screens, that is normal for a good location.'},
+{id:'r5',c:'rev',q:'What is the yearly revenue of a mid-size Swiss ski resort operator?',u:'CHF',h:'Skier days, times average ticket income per day, plus restaurants, summer business and other income.',
+ a:[['days',400000,'days','Skier days per winter'],['tk',38,'CHF','Average ticket income per skier day, after discounts'],['oth',.35,'%','Other income, as a share of ticket income']],
+ s:[['t','Ticket income','days*tk','CHF'],['o','Other income','t*oth','CHF'],['x','Revenue','t+o','CHF']],r:[13e6,30e6],
+ k:'The official day price is often CHF 70 or more, but children, season passes and discounts bring the average down to about half. A resort with 400,000 days has about {days/25700000|%} of the Swiss total.'},
+{id:'r6',c:'rev',q:'What is the yearly revenue of a four-star hotel in Zurich with 100 rooms?',u:'CHF',h:'Rooms, times 365 nights, times occupancy, times the average price. Then add food, drinks and meeting rooms.',
+ a:[['rm',100,'rooms','Rooms, from the question'],['occ',.75,'%','Share of rooms sold'],['price',240,'CHF','Average price per night'],['fb',.3,'%','Other income, as a share of room income']],
+ s:[['n','Nights sold per year','rm*365*occ','nights'],['ri','Room income','n*price','CHF'],['o','Other income','ri*fb','CHF'],['x','Revenue','ri+o','CHF']],r:[5.5e6,12e6],
+ k:'It is CHF {x/rm|n} per room and year. With one employee for every two rooms at CHF 75,000, staff costs {rm/2*75000/x|%} of revenue, which is normal for hotels.'},
+{id:'r7',c:'rev',q:'What is the yearly revenue of a dental practice with two dentists in Switzerland?',u:'CHF',h:'Dentists, times patients per day, times working days, times the average bill.',
+ a:[['dt',2,'dentists','Dentists, from the question'],['pt',8,'patients','Patients per dentist and day'],['day',220,'days','Working days'],['bill',280,'CHF','Average bill per visit']],
+ s:[['v','Visits per year','dt*pt*day','visits'],['x','Revenue','v*bill','CHF']],r:[.65e6,1.6e6],
+ k:'It is CHF {x/dt|n} per dentist. After staff, rent and equipment at about 65%, each earns around CHF {x/dt*0.35|n}, which is believable.'},
+{id:'r8',c:'rev',q:'A small M&A advisory firm in Zurich has 20 bankers. What is its yearly revenue?',u:'CHF',h:'Deals closed per year, times average deal size, times the success fee. Then check it per banker.',
+ a:[['deal',6,'deals','Deals closed per year'],['size',80e6,'CHF','Average deal size'],['fee',.02,'%','Success fee'],['bk',20,'bankers','Bankers, from the question']],
+ s:[['val','Total deal value','deal*size','CHF'],['x','Revenue','val*fee','CHF']],r:[5.5e6,16e6],
+ k:'It is CHF {x/bk|n} per banker. That covers salaries and leaves a bonus, so it is in the right area.'},
+{id:'r9',c:'rev',q:'An ETF provider manages CHF 30 billion in Switzerland. What is its yearly revenue?',u:'CHF',h:'Split assets into cheap index funds and more expensive special funds. Multiply each by its fee.',
+ a:[['aum',30e9,'CHF','Assets, from the question'],['c',.7,'%','Share in cheap standard funds'],['cf',.0012,'%','Fee on standard funds'],['s',.3,'%','Share in special funds'],['sf',.0035,'%','Fee on special funds']],
+ s:[['a1','Standard funds','aum*c*cf','CHF'],['a2','Special funds','aum*s*sf','CHF'],['x','Revenue','a1+a2','CHF']],r:[35e6,90e6],
+ k:'The average fee is {x/aum|%}. A private bank earns several times more per franc, which shows why ETFs need huge size.'},
+{id:'r10',c:'rev',q:'What is the yearly revenue of a parking garage with 400 spaces in the centre of Zurich?',u:'CHF',h:'Spaces, times how full they are, times paid hours per day, times price per hour, times days.',
+ a:[['sp',400,'spaces','Spaces, from the question'],['occ',.5,'%','Average share in use'],['hrs',12,'hours','Paid hours per day'],['price',3,'CHF','Average price per hour, with discounts'],['day',340,'days','Days per year']],
+ s:[['h','Paid hours per day','sp*occ*hrs','hours'],['rd','Revenue per day','h*price','CHF'],['x','Revenue per year','rd*day','CHF']],r:[1.5e6,4.2e6],
+ k:'It is about CHF {x/sp/12|n} per space and month. A private monthly space in the centre costs a similar amount or a bit less, so short-stay parking is only slightly better.'},
+{id:'r11',c:'rev',q:'How much revenue does one relationship manager at a Swiss private bank bring in per year?',u:'CHF',h:'Clients per manager, times average assets per client, times the revenue margin.',
+ a:[['cl',60,'clients','Client groups per manager'],['as',5e6,'CHF','Average assets per client'],['m',.0065,'%','Revenue margin']],
+ s:[['aum','Assets managed','cl*as','CHF'],['x','Revenue','aum*m','CHF']],r:[1.2e6,3.2e6],
+ k:'If the manager and assistant cost about CHF 400,000, that is {400000/x|%} of the revenue. The rest pays for IT, compliance, investment teams and profit.'},
+{id:'r12',c:'rev',q:'A cantonal bank has CHF 20 billion of mortgages. How much net interest does it earn on them per year?',u:'CHF',h:'Mortgage volume, times the gap between what borrowers pay and what the bank pays for funding.',
+ a:[['vol',20e9,'CHF','Mortgages, from the question'],['in',.015,'%','Average rate paid by borrowers'],['out',.004,'%','Average cost of deposits and other funding']],
+ s:[['m','Interest margin','in-out','%'],['x','Net interest','vol*m','CHF']],r:[150e6,310e6],
+ k:'Risk weights matter: with an assumed capital need of 6% of the loans, or CHF {vol*0.06|n}, this income is {x/(vol*0.06)|%} of the capital, before costs and tax.'},
+];
+
+// Business cases. h: three hints; s: solution steps [title, text]; as: assumptions; k: sanity check
+const CASES = [
+{id:'c1',q:'A private bank\'s profits are falling. What do you look at?',
+ h:['Profit is revenue minus costs. Split revenue into assets, margin and mix.','Ask for: assets under management, net new money, revenue margin, share of mandates, cost-income ratio, and all of these over three to five years.','Compare the change in revenue with the change in costs. Find which one explains most of the fall.'],
+ as:['Assets stay at CHF 40 billion.','The revenue margin falls from 0.75% to 0.68%.','Costs rise from CHF 225 million to CHF 231 million.'],
+ s:[['Revenue','40 billion × 0.75% = 300 million before. 40 billion × 0.68% = 272 million now. That is 28 million less.'],['Profit','300 − 225 = 75 million before. 272 − 231 = 41 million now. Profit is down by 34 million, about 45%.'],['Main cause','28 of the 34 million come from the margin and only 6 from costs. So I ask why the margin fell: discounts, cheaper products, fewer trades or lower interest income.'],['Recommendation','First, set clear prices and limit discounts. Second, move suitable clients from execution only to mandates. Third, slow cost growth in back-office work.']],
+ k:'The cost-income ratio moves from 75% to about 85%. A small change in margin causes a large change in profit, because most costs are fixed.'},
+{id:'c2',q:'A mid-size Swiss private bank wants to open an office in Singapore. Should it?',
+ h:['Four questions: Is the market attractive? Can we win? Do the numbers work? What are the risks?','Ask for: number of existing Asian clients, licence needs, team costs, competitors, and how long the owners can wait.','Work out how many assets the office needs to cover its costs, and how long that will take.'],
+ as:['The office costs CHF 15 million a year.','The revenue margin is 0.6% in a competitive market.','A team of 10 managers brings in CHF 60 million of new assets each per year.'],
+ s:[['Break-even assets','15 million ÷ 0.6% = 2.5 billion.'],['Time needed','10 managers × 60 million = 600 million a year. 2.5 billion ÷ 0.6 billion is a little more than 4 years, without market growth.'],['Money at risk','Losses are high at the start and shrink to zero. The average loss is about half the yearly costs, so roughly 7.5 million × 4 years = 30 million.'],['Recommendation','Go only if the bank already has Asian clients to start with. Otherwise begin smaller, with a partner bank or by buying a local team.']],
+ k:'If the managers already bring CHF 1 billion with them, break-even needs 1.5 billion more, which takes 2.5 years. So the existing client base decides the case.'},
+{id:'c3',q:'A private bank can buy a smaller competitor with CHF 10 billion of client assets. How do you judge the price?',
+ h:['Value it alone, add synergies, subtract integration costs and lost clients. Then compare with the price.','Ask for: revenue margin, cost-income ratio, client age and country, legal risks, and how loyal the relationship managers are.','Calculate the profit after the merger. Divide the price by that profit.'],
+ as:['The price is 2% of assets: CHF 200 million.','The margin is 0.7% and the cost-income ratio is 85%.','20% of clients leave. 40% of the old costs can be saved.','The tax rate is 15%.'],
+ s:[['Today','Revenue is 10 billion × 0.7% = 70 million. Costs are 85% of this, 59.5 million. Profit before tax is 10.5 million.'],['After the merger','Assets fall to 8 billion, so revenue is 56 million. Costs fall by 40% to 35.7 million. Profit before tax is 20.3 million.'],['Price check','After 15% tax, profit is about 17.3 million. 200 ÷ 17.3 = about 11.6 times profit, before one-off integration costs.'],['Recommendation','The price can be fair, but only because of cost savings. I would pay a part later, depending on how many assets stay.']],
+ k:'Without synergies, profit after tax is only about 8.9 million, so the price would be more than 22 times profit. The deal lives from the savings.'},
+{id:'c4',q:'A senior relationship manager leaves for a competitor. Clients with CHF 800 million may follow. What do you do?',
+ h:['Think in time: the first days, the first weeks, and how to prevent it next time.','Ask for: which clients, how close they are to the manager, who else knows them, and what the work contract says about contacting clients.','Estimate the revenue at risk and compare it with the cost of keeping clients.'],
+ as:['The revenue margin is 0.7%.','Without action, 50% of the assets leave. With fast action, 20% leave.'],
+ s:[['Revenue at risk','800 million × 0.7% = 5.6 million a year.'],['Value of acting','Without action, 2.8 million a year is lost. With action, 1.1 million. So quick action saves about 1.7 million a year.'],['First 48 hours','Name a new contact for each client. Senior managers call the top 20 personally. Stay polite about the person who left.'],['Prevention','Two contacts for every important client, regular contact with specialists, and bonuses that are paid over several years.']],
+ k:'Even if keeping these clients costs CHF 500,000 in time and small fee reductions, the action pays back in the first year.'},
+{id:'c5',q:'A traditional private bank asks if it should launch a digital offer for clients with CHF 100,000 to 500,000. What do you say?',
+ h:['Look at the market, the cost to serve, the effect on the brand, and the choice between building and buying.','Ask for: number of possible clients, cost of the platform, cost to win one client, and fee level.','Find the number of clients needed to cover the costs.'],
+ as:['The average client has CHF 200,000 and pays 0.6% a year.','The platform costs CHF 6 million a year.','Service costs CHF 200 per client and year.'],
+ s:[['Income per client','200,000 × 0.6% = 1,200 a year. After service costs, 1,000 is left.'],['Break-even','6 million ÷ 1,000 = 6,000 clients, with 1.2 billion of assets.'],['Hidden value','Some clients grow into the main private bank, for example young heirs and entrepreneurs. That may be worth more than the fees.'],['Recommendation','Do not build alone. Use a partner\'s platform to cut fixed costs, and start with the children of existing clients.']],
+ k:'If a partner cuts platform costs to CHF 2 million, break-even falls to 2,000 clients. That is a goal the bank can test in two years.'},
+{id:'c6',q:'A ski resort at 1,500 metres loses visitors every year. What would you advise the owner?',
+ h:['First split the reasons: less snow, stronger competitors, price, or changing habits. Then look at winter and summer separately.','Ask for: skier days, open days, average income per skier day, fixed costs, snow-making costs, and summer income.','Compare lost winter income with what summer business or lower costs could bring.'],
+ as:['Skier days fall from 200,000 to 160,000.','The resort earns CHF 50 per skier day, food included.','70% of the lost income hits profit, because lift costs are fixed.'],
+ s:[['Lost income','40,000 days × 50 = 2 million a year.'],['Lost profit','2 million × 70% = 1.4 million a year.'],['Options','More snow-making, a joint ticket with neighbours, summer offers such as bike trails, or closing the lowest and oldest lifts.'],['Recommendation','Do not put large sums into low slopes. Focus on the higher part, join a regional pass, and build summer business step by step.']],
+ k:'Summer visitors spend less. At CHF 25 of income per visit, the resort needs 80,000 extra summer visits to replace CHF 2 million. Summer alone will probably not solve it.'},
+{id:'c7',q:'A Swiss watch brand sells more watches, but its profit falls. Why?',
+ h:['Profit per watch is price minus cost. Look at price, product mix, sales channel, currency and fixed costs.','Ask for: sales by model and by country, discounts, currency of sales and costs, and marketing spending.','Compare profit per watch before and after, then multiply by the number of watches.'],
+ as:['Before: 10,000 watches at CHF 5,000, with a cost of 3,000 each.','Now: 11,000 watches at CHF 4,600, because of a weak dollar and more cheap models. The cost stays at 3,000.','Fixed costs are CHF 15 million in both years.'],
+ s:[['Before','10,000 × (5,000 − 3,000) = 20 million. Minus 15 million of fixed costs = 5 million profit.'],['Now','11,000 × (4,600 − 3,000) = 17.6 million. Minus 15 million = 2.6 million profit.'],['Main cause','Volume rose by 10%, but profit per watch fell by 20%, from 2,000 to 1,600. The price effect is stronger.'],['Recommendation','Find out how much is currency and how much is mix. Hedge part of the dollar sales, stop discounts and push the more expensive models.']],
+ k:'To earn the old 5 million at CHF 1,600 per watch, the brand would need 12,500 watches, 25% more than before. Selling more is not the easy way out.'},
+{id:'c8',q:'An asset manager loses money to cheap index funds. How should it react?',
+ h:['Three choices: lower prices, become clearly different, or cut costs. They can be combined.','Ask for: performance after fees, assets and flows per fund, cost per fund, and types of clients.','Find out which funds are too small to earn money, and how much a fee cut would cost.'],
+ as:['Assets are CHF 25 billion with an average fee of 0.5%.','Costs are CHF 95 million.','60 funds; the 30 smallest hold only 5% of the assets but cause 20% of the costs.'],
+ s:[['Today','25 billion × 0.5% = 125 million revenue. Minus 95 million = 30 million profit.'],['Cost of a fee cut','Lowering all fees by 0.1 points costs 25 million a year, which is most of the profit.'],['Small funds','They earn about 5% × 125 = 6.3 million but cost 20% × 95 = 19 million. Closing or merging them saves up to 12.7 million.'],['Recommendation','Merge small funds first. Keep prices for funds with real strength, and cut fees only where an index fund does the same job.']],
+ k:'Even if only half of the saving is reached, about CHF 6 million, profit rises by about 20%. This is faster and safer than a price war.'},
+{id:'c9',q:'A coffee chain wants to open a new shop near a Swiss railway station. How do you decide?',
+ h:['Find the profit per cup, the fixed costs, the break-even volume, and then ask if the location can reach it.','Ask for: rent, staff, opening costs, price, cost per cup, and people passing by.','Divide fixed costs by profit per customer. Then compare with the number of people passing.'],
+ as:['Average spending is CHF 8, and ingredients and packaging cost CHF 2.','Rent is CHF 180,000 a year, staff 420,000 and other fixed costs 60,000.','The shop opens 330 days. 6,000 people pass every day.','Opening costs are CHF 400,000.'],
+ s:[['Fixed costs','180,000 + 420,000 + 60,000 = 660,000 a year.'],['Break-even','660,000 ÷ 6 = 110,000 customers a year. Divided by 330 days, it is about 333 a day.'],['Is it possible?','333 of 6,000 people is 5.6%, or one in 18. That is ambitious but possible in a good corner.'],['Recommendation','Open only if a test count shows more than 400 customers a day. Then profit is 67 × 6 × 330 = about 133,000 a year, and the opening costs come back in 3 years.']],
+ k:'If rent were 25% higher, break-even would rise by about 23 customers a day. The number of customers matters much more than the rent.'},
+{id:'c10',q:'Opening an account at a private bank takes 40 days, and clients complain. How do you fix it without breaking the rules?',
+ h:['Draw the process step by step. Separate working time from waiting time.','Ask for: days per step, how often files come back, number of low-risk and high-risk clients, and how many clients give up.','Find the step with the longest wait. Estimate what lost clients cost.'],
+ as:['600 new clients start each year, and 10% give up.','The average new client brings CHF 2 million at a margin of 0.7%.','Real work takes 3 days. The other 37 days are waiting, mostly for missing documents.'],
+ s:[['Cost of the problem','60 lost clients × 2 million = 120 million of assets. × 0.7% = 840,000 a year, and it adds up every year.'],['Main cause','Only 3 of 40 days are work, less than 8%. Files go back and forth because documents are missing.'],['Solution','One clear checklist at the first meeting, a fast lane for simple low-risk clients, and full checks for high-risk ones.'],['Recommendation','Start with the checklist, because it costs almost nothing. Aim for 15 days for low-risk clients. Never shorten checks on source of wealth.']],
+ k:'If the number of clients who give up halves, the bank gains CHF 420,000 a year from the first group alone. Compliance quality can improve too, because files are complete.'},
+];
+</script>
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LV = ['', 'Easy', 'Medium', 'Hard'], KEY = 'interview-practice-v1', SES = 'interview-practice-session-v1';
+const TQ = {}; for (const t in TECH) for (const r of TECH[t]) TQ[r[0]] = { id: r[0], t, l: r[1], q: r[2], a: r[3], f: r[4], u: r[5], ua: r[6], n: r[7] };
+const EQ = {}; EST.forEach(e => EQ[e.id] = e); CASES.forEach(e => EQ[e.id] = { ...e, c: 'biz' });
+
+/* ---------- saved progress ---------- */
+const fresh = () => ({ t: {}, m: {}, e: {}, set: { estTimer: true, topic: 'all', lvl: 0, weak: false, mlv: 1, types: Object.keys(MATH), cat: 'all' }, best: {}, reset: 0, at: 0 });
+let P = fresh(), saveOK = true, cloud = 'off', V = { s: 'home' };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+// Joins two copies of the progress: for each question the newer entry wins
+function merge(a, b) {
+  if (!b || !b.t) return a;
+  const out = { ...fresh(), ...a, set: { ...fresh().set, ...(a.at >= b.at ? a.set : b.set) }, reset: Math.max(a.reset || 0, b.reset || 0), at: Math.max(a.at, b.at || 0), t: {}, m: {}, e: {}, best: {} };
+  for (const k of ['t', 'm', 'e', 'best']) for (const src of [b[k] || {}, a[k] || {}]) for (const id in src) { const x = src[id]; if (x.at > out.reset && (!out[k][id] || x.at >= out[k][id].at)) out[k][id] = x; }
+  return out;
+}
+function save() { P.at = Date.now(); saveOK = store.set(KEY, P); push(); }
+function saveSession() { V.at = Date.now(); store.set(SES, V.s === 'home' ? null : V); }
+/* Backup in the owner's account, only when online. The app never waits for it. */
+let ref = null, pushT = 0, busy = false, again = false;
+function push() { if (!ref) return; clearTimeout(pushT); pushT = setTimeout(sendNow, 3000); }
+async function sendNow() { if (!ref) return; if (busy) { again = true; return; } busy = true; try { await ref.set(JSON.parse(JSON.stringify(P))); cloud = 'on'; } catch { cloud = 'wait'; } busy = false; if (again) { again = false; push(); } if (V.s === 'home' || V.s === 'prog') paintSave(); }
+async function connect() {
+  if (ref || !self.claude?.use) return;
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); const id = db && user && await user.id(); if (!id) return;
+    const r = db.doc('data/users/' + id + '/progress'), s = await r.get();
+    if (s.metadata?.fromCache && !s.exists) return;
+    if (s.exists) { P = merge(P, JSON.parse(JSON.stringify(s.data()))); saveOK = store.set(KEY, P); }
+    ref = r; cloud = 'on'; if (V.s === 'home') render(); push();
+  } catch { }
+}
+addEventListener('online', () => { ref ? push() : connect(); });
+const OFF = !!self.OFFLINE; let ready = false; // OFF: the version that is installed from its own web address
+const saveText = () => OFF && saveOK ? (ready ? 'Ready to open without signal. Progress is saved on this phone.' : 'Getting ready to open without signal. Stay online for a moment.') : cloud === 'on' ? 'Progress is saved on this phone and backed up to your account.' : saveOK ? 'Progress is saved on this phone, in this browser.' : 'This browser blocks saving. Your progress will be lost when you close the app.';
+const paintSave = () => { const e = $('#sv'); if (e) e.textContent = saveText(); };
+
+/* ---------- clock: counts only while the app is on screen ---------- */
+let last = performance.now();
+const mmss = ms => { const s = Math.max(0, V.c?.down ? Math.ceil(ms / 1000) : Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function tick() {
+  const now = performance.now(), dt = Math.min(now - last, 3000); last = now;
+  if (document.hidden) return;
+  if (V.el !== undefined && !V.stop) V.el += dt;
+  const c = V.c; if (!c || !c.on) return;
+  c.ms += c.down ? -dt : dt; paintClock();
+  if (c.down && c.ms <= 0) { c.ms = 0; c.on = false; paintClock(); timeUp(); }
+}
+function paintClock() { const e = $('#clk'); if (e && V.c) { e.textContent = mmss(V.c.ms); e.classList.toggle('low', !!V.c.down && V.c.ms <= 10000); } }
+setInterval(tick, 200);
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { saveSession(); if (ref) sendNow(); } });
+addEventListener('pagehide', saveSession);
+function timeUp() {
+  if (V.mix) { V.mix.over = true; const b = $('#msg'); if (b) b.innerHTML = '<div class="note warn" role="status"><b>Five minutes are over.</b> Finish this question, then see your result.</div>'; }
+  else if (V.s === 'math') { V.s = 'msum'; render(); }
+  else if (V.s === 'est') { V.up = true; const b = $('#msg'); if (b) b.innerHTML = '<div class="note warn" role="status"><b>Time is up.</b> In an interview, give your best number now. You can still finish here.</div>'; }
+}
+
+/* ---------- choosing questions ---------- */
+const DAY = 864e5;
+function weight(x) { if (!x) return 4; if (x.r === 0) return 14; if (x.r === 1) return 7; return .25 + Math.min(4, (Date.now() - x.at) / DAY / 2 ** Math.min(x.k, 5)); }
+function draw(list, w) { let sum = 0; const ws = list.map(x => { const y = w(x); sum += y; return y; }); let r = Math.random() * sum; for (let i = 0; i < list.length; i++) if ((r -= ws[i]) <= 0) return list[i]; return list[list.length - 1]; }
+const techList = f => Object.values(TQ).filter(q => (f.topic === 'all' || q.t === f.topic) && (!f.lvl || q.l === f.lvl) && (!f.weak || (P.t[q.id] && P.t[q.id].r < 2)));
+function nextTech(f, log, re) {
+  const n = log.length, due = (re || []).find(x => x.at <= n && P.t[x.id]?.r < 2 && x.id !== log[n - 1]?.id); if (due) { re.splice(re.indexOf(due), 1); return due.id; }
+  const all = techList(f); if (!all.length) return null;
+  const seen = log.slice(-Math.min(10, all.length - 1)).map(x => x.id), l = all.length > 1 ? all.filter(q => !seen.includes(q.id)) : all;
+  return draw(l.length ? l : all, q => weight(P.t[q.id])).id;
+}
+const acc = a => a.length ? a.filter(x => x[0]).length / a.length : null;
+const avg = a => { const t = a.filter(x => x[1]); return t.length ? t.reduce((s, x) => s + x[1], 0) / t.length / 1000 : null; };
+const secs = x => x === null ? 'no time' : x.toFixed(1) + ' s';
+function weakest(by, min) { // by: {type: [[ok, ms], ...]}
+  const l = Object.keys(by).filter(t => MATH[t] && by[t].length >= min).map(t => ({ t, a: acc(by[t]), s: avg(by[t]) || 0 }));
+  if (!l.length) return null; l.sort((x, y) => x.a - y.a || y.s - x.s); return { ...l[0], slow: l[0].a === 1 };
+}
+const mathBy = () => { const o = {}; for (const t in P.m) if (P.m[t].h?.length) o[t] = P.m[t].h; return o; };
+function nextMath(types, lvl, prev) { const by = mathBy(); let m, i = 0; do m = makeMath(draw(types, t => 1 + (by[t] ? 1.5 * (1 - acc(by[t])) : .4)), lvl); while (m.q === prev && i++ < 20); return m; }
+const nextEst = (cat, prev, num) => draw(Object.values(EQ).filter(e => (cat === 'all' || e.c === cat) && e.id !== prev && !(num && e.c === 'biz')), e => { const x = P.e[e.id]; return !x ? 6 : x.r === 'in' ? .5 : 3; }).id;
+
+/* ---------- moving between screens ---------- */
+function go(v) { V = v; last = performance.now(); render(); const m = $('main'); if (m) m.scrollTop = 0; saveSession(); }
+const keep = () => ({ c: V.c, mix: V.mix });
+const goTech = (f, log, re, more = {}) => { const id = nextTech(f, log, re); id ? go({ s: 'tech', f, log, re, id, el: 0, ...more }) : go({ s: 'tsum', log }); };
+const goMath = more => go({ s: 'math', in: '', el: 0, ...more });
+function goEst(id, more = {}) { const biz = EQ[id].c === 'biz'; go({ s: 'est', id, in: '', x: '1', h: 0, el: 0, ...(more.mix ? {} : { c: { ms: 180000, down: true, on: P.set.estTimer }, off: !P.set.estTimer }), biz, ...more }); }
+const MIX = ['t', 'm', 'm', 'e', 'm', 'm', 't', 'm', 'm', 't', 'm', 'm'];
+function mixNext() {
+  const x = V.mix; if (x.over) return go({ s: 'xsum', mix: x });
+  const k = MIX[x.i++ % MIX.length], base = { c: V.c, mix: x }; if (V.c) V.c.on = true;
+  if (k === 't') goTech({ topic: 'all', lvl: 0 }, x.tl, x.re, base);
+  else if (k === 'm') goMath({ m: nextMath(Object.keys(MATH), P.set.mlv, x.pq), lvl: P.set.mlv, ...base });
+  else goEst(nextEst('all', null, true), base);
+}
+function mathNext() { const r = V.run; if (V.mix) return mixNext(); if (r.mode === 'ten' && r.log.length >= 10) return go({ s: 'msum', run: r }); if (V.c) V.c.on = true; goMath({ run: r, c: V.c, lvl: r.lvl, m: nextMath(r.types, r.lvl, V.m?.q) }); }
+const startMath = (mode, lvl, types) => { const run = { mode, lvl, types, log: [] }; goMath({ run, lvl, c: mode === 'free' ? null : mode === 'sprint' ? { ms: 60000, down: true, on: true } : { ms: 0, on: true }, m: nextMath(types, lvl) }); };
+function logMath(ok, ans, skip) {
+  const m = V.m, timed = V.run?.mode !== 'free', e = [ok ? 1 : 0, timed ? Math.round(V.el) : 0], h = P.m[m.type] || { n: 0, h: [] };
+  P.m[m.type] = { n: h.n + 1, h: [...h.h, e].slice(-40), at: Date.now() };
+  const rec = { t: m.type, ok: !!ok, ms: e[1], q: m.q, a: full(m), y: skip ? 'skipped' : ans };
+  if (V.mix) { V.mix.ml.push(rec); V.mix.pq = m.q; } else V.run.log.push(rec); save();
+}
+const full = m => (m.unit === 'CHF' ? 'CHF ' : '') + comma(m.ans) + (m.unit === 'CHF' || !m.unit ? '' : m.unit === '%' ? '%' : ' ' + m.unit);
+const best = r => { const k = r.lvl, s = r.log.filter(x => x.ok).length; if (r.mode !== 'sprint' || r.saved) return P.best[k]?.n || 0; r.saved = true; if (s > (P.best[k]?.n || 0)) { P.best[k] = { n: s, at: Date.now() }; r.rec = true; save(); } return P.best[k]?.n || 0; };
+
+/* ---------- actions ---------- */
+const A = {
+  home: () => go({ s: 'home' }), tech: () => go({ s: 'tset' }), math: () => go({ s: 'mset' }), est: () => go({ s: 'elist' }), prog: () => go({ s: 'prog' }),
+  mix() { go({ s: 'home', c: { ms: 300000, down: true, on: true }, mix: { i: 0, tl: [], re: [], ml: [], el: [] } }); mixNext(); },
+  endmix() { go({ s: 'xsum', mix: V.mix }); },
+  back() { if (V.mix) return V.mix.tl.length + V.mix.ml.length + V.mix.el.length ? A.endmix() : A.home(); (({ tech: () => V.log.length ? go({ s: 'tsum', log: V.log }) : A.tech(), math: () => V.run.log.length ? go({ s: 'msum', run: V.run }) : A.math(), est: A.est })[V.s] || A.home)(); },
+  topic(v) { P.set.topic = v; save(); render(true); }, lvl(v) { P.set.lvl = +v; save(); render(true); }, weak() { P.set.weak = !P.set.weak; save(); render(true); },
+  tstart: () => goTech({ topic: P.set.topic, lvl: P.set.lvl, weak: P.set.weak }, [], []),
+  reveal() { tick(); V.show = true; V.stop = true; render(); $('main').scrollTop = 0; }, fu() { V.fu = true; render(true); },
+  rate(v) {
+    const r = +v, x = P.t[V.id] || { n: 0, k: 0 }; P.t[V.id] = { r, n: x.n + 1, k: r === 2 ? x.k + 1 : 0, at: Date.now() }; save();
+    V.log.push({ id: V.id, r }); if (r < 2) { const n = V.log.length; V.re = V.re.filter(y => y.id !== V.id); V.re.push({ id: V.id, at: n + (r ? 7 : 3) }); }
+    V.mix ? mixNext() : goTech(V.f, V.log, V.re);
+  },
+  mlv(v) { P.set.mlv = +v; save(); render(true); },
+  type(v) { const s = P.set; if (v === 'all') s.types = Object.keys(MATH); else if (s.types.length === Object.keys(MATH).length) s.types = [v]; else s.types = s.types.includes(v) ? s.types.filter(t => t !== v) : [...s.types, v]; if (!s.types.length) s.types = Object.keys(MATH); save(); render(true); },
+  mstart: v => startMath(v, P.set.mlv, [...P.set.types]), drill: v => startMath('ten', P.set.mlv, [v]), again: () => startMath(V.run.mode, V.run.lvl, V.run.types),
+  k(v) { if (V.done) return; let s = V.in; if (v === 'del') s = s.slice(0, -1); else if (v === 'neg') s = s[0] === '-' ? s.slice(1) : '-' + s; else if (v === '.') { if (!s.includes('.')) s = (s === '' || s === '-' ? s + '0' : s) + '.'; } else if (s.replace(/\D/g, '').length < 10) s = s === '0' ? v : s === '-0' ? '-' + v : s + v; V.in = s; paintIn(); },
+  enter() {
+    if (V.done) return mathNext(); const x = parseFloat(V.in); if (!isFinite(x)) return; tick(); if (V.s !== 'math') return;
+    const ok = mathOK(x, V.m); logMath(ok, comma(x, 4)); V.done = ok ? 'ok' : 'no'; V.stop = true;
+    if (V.c && !V.mix && !ok) V.c.on = false; render(); saveSession();
+    if (ok && !(V.run && V.run.mode === 'free')) { const me = V; setTimeout(() => { if (V === me) mathNext(); }, V.m.approx ? 900 : 550); }
+  },
+  skip() { tick(); if (V.s !== 'math' || V.done) return; logMath(false, '', true); V.done = 'skip'; V.stop = true; if (V.c && !V.mix) V.c.on = false; render(); saveSession(); },
+  how() { V.how = true; render(true); }, next: () => mathNext(),
+  cat(v) { P.set.cat = v; save(); render(true); }, open: v => goEst(v), rand: () => goEst(nextEst(P.set.cat, null)), enext: () => V.mix ? mixNext() : goEst(nextEst(P.set.cat, V.id)),
+  hint() { V.h++; render(true); const h = document.querySelectorAll('.hint'); h[h.length - 1]?.scrollIntoView({ block: 'nearest' }); saveSession(); },
+  x(v) { V.x = v; render(true); },
+  pause() { tick(); V.c.on = !V.c.on; render(true); },
+  timer() { tick(); V.off = !V.off; P.set.estTimer = !V.off; V.c = { ms: V.off || V.c.ms <= 0 ? 180000 : V.c.ms, down: true, on: !V.off }; V.up = false; save(); render(true); },
+  solve() {
+    tick(); if (V.sol) return; V.sol = true; V.stop = true; if (V.c && !V.mix) V.c.on = false; const e = EQ[V.id];
+    if (!V.biz) { const n = parseFloat(String(V.in).replace(/[,'’\s]/g, '')) * +V.x; V.val = isFinite(n) && n > 0 ? n : null; V.r = V.val === null ? 'none' : V.val < e.r[0] ? 'low' : V.val > e.r[1] ? 'high' : 'in'; if (V.r !== 'none') { P.e[V.id] = { r: V.r, v: V.val, n: (P.e[V.id]?.n || 0) + 1, at: Date.now() }; save(); } if (V.mix) V.mix.el.push({ id: V.id, r: V.r, v: V.val }); }
+    render(); $('main').scrollTop = 0; saveSession();
+  },
+  crate(v) { P.e[V.id] = { r: v, n: (P.e[V.id]?.n || 0) + 1, at: Date.now() }; save(); A.enext(); },
+  askreset() { V.ask = true; render(true); }, noreset() { V.ask = false; render(true); },
+  reset() { P = { ...fresh(), reset: Date.now() }; save(); if (ref) sendNow(); go({ s: 'prog', did: true }); }
+};
+const paintIn = () => { const e = $('#in'); if (e) e.textContent = show(V.in); };
+const show = s => { if (!s) return '\u200b'; const n = s[0] === '-', [i, d] = s.replace('-', '').split('.'); return (n ? '−' : '') + i.replace(/\B(?=(\d{3})+$)/g, ',') + (d !== undefined ? '.' + d : ''); };
+
+/* ---------- drawing ---------- */
+const B = (act, label, cls = '', v = '') => '<button type="button" data-a="' + act + '" data-v="' + esc(v) + '" class="' + cls + '">' + label + '</button>';
+const chip = (act, v, label, on) => '<button type="button" data-a="' + act + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + label + '</button>';
+const head = (title, clock) => '<header><button type="button" data-a="' + (V.s === 'tech' || V.s === 'math' || V.s === 'est' ? 'back' : 'home') + '" aria-label="' + (['tech', 'math', 'est'].includes(V.s) ? 'End' : 'Back to home') + '">' + (['tech', 'math', 'est'].includes(V.s) ? 'End' : '‹ Home') + '</button><h1>' + title + '</h1>' + (clock && V.c && !V.off ? '<span id="clk" class="num" role="timer">' + mmss(V.c.ms) + '</span>' : '') + '</header>';
+const page = (h, m, f = '') => h + '<main>' + m + '</main><footer>' + f + '</footer>';
+const mixMsg = () => '<div id="msg" aria-live="polite">' + (V.mix?.over ? '<div class="note warn"><b>Five minutes are over.</b> Finish this question, then see your result.</div>' : V.up && !V.sol ? '<div class="note warn"><b>Time is up.</b> In an interview, give your best number now. You can still finish here.</div>' : '') + '</div>';
+const bars = l => '<ul class="bars">' + l.map(x => '<li><span>' + x[0] + '</span><b>' + x[2] + '</b><i><u class="' + (x[3] ? 'lo' : '') + '" style="width:' + Math.round(x[1] * 100) + '%"></u></i></li>').join('') + '</ul>';
+
+function dial() { // clock face; the red part is the next five minutes
+  const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60, p = (a, r) => { const t = (a - 90) * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(1) + ' ' + (100 + r * Math.sin(t)).toFixed(1); };
+  let t = ''; for (let i = 0; i < 60; i++) t += '<path d="M' + p(i * 6, 94) + 'L' + p(i * 6, i % 5 ? 88 : 74) + '" stroke-width="' + (i % 5 ? 2.4 : 6.5) + '"/>';
+  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMinYMid" aria-hidden="true"><path fill="var(--red)" d="M100 100L' + p(m * 6, 97) + 'A97 97 0 0 1 ' + p(m * 6 + 30, 97) + 'Z"/><g stroke="var(--ink)" fill="none">' + t + '<path d="M' + p(h * 30 + 180, 16) + 'L' + p(h * 30, 52) + '" stroke-width="10"/><path d="M' + p(m * 6 + 180, 18) + 'L' + p(m * 6, 80) + '" stroke-width="7.5"/></g></svg>';
+}
+const doneBy = () => { const d = new Date(Date.now() + 3e5); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+setInterval(() => { if (V.s === 'home' && !document.hidden) { const e = $('#dial'); if (e) { e.innerHTML = dial(); $('#by').textContent = doneBy(); } } }, 5000);
+
+const S = {
+  home() {
+    const kn = Object.values(P.t).filter(x => x.r === 2).length, back = Object.values(P.t).filter(x => x.r < 2).length, by = mathBy(), all = Object.values(by).flat(), w = weakest(by, 3), es = Object.values(P.e), good = es.filter(x => x.r === 'in').length;
+    const sec = (a, n, t, s) => '<button type="button" class="sec" data-a="' + a + '"><span class="num">' + n + '</span><span><b>' + t + '</b><small>' + s + '</small></span><span aria-hidden="true">›</span></button>';
+    return '<main><div class="top"><div id="dial">' + dial() + '</div><h1>Interview practice</h1><p>Five minutes from now: <b id="by">' + doneBy() + '</b></p></div>'
+      + sec('tech', Object.keys(TQ).length, 'Technical questions', kn + back ? kn + ' known, ' + back + ' to repeat' : 'Say it out loud, then check')
+      + sec('math', all.length ? Math.round(acc(all) * 100) + '%' : '11', 'Mental math', all.length ? (w ? (w.slow ? 'Slowest: ' : 'Weakest: ') + MATH[w.t].toLowerCase() : 'correct so far') : 'types of quick sums, no end')
+      + sec('est', EST.length + CASES.length, 'Estimation and cases', es.length ? good + ' good, ' + (es.length - good) + ' to try again' : 'Tennis balls, markets, banks') + '</main>'
+      + '<footer>' + B('mix', '5-minute mix', 'big red') + '<button type="button" class="link" data-a="prog" id="svb"><span id="sv">' + saveText() + '</span></button></footer>';
+  },
+  tset() {
+    const s = P.set, n = techList(s).length, all = Object.values(TQ), cnt = t => all.filter(q => q.t === t).length;
+    return page(head('Technical questions'), '<p class="lab">Topic</p><div class="chips">' + chip('topic', 'all', 'All topics', s.topic === 'all') + Object.keys(TOPICS).map(t => chip('topic', t, TOPICS[t] + ' ' + cnt(t), s.topic === t)).join('') + '</div>'
+      + '<p class="lab">Difficulty</p><div class="chips">' + ['All', 'Easy', 'Medium', 'Hard'].map((l, i) => chip('lvl', i, l, s.lvl === i)).join('') + '</div><p class="lab">Repeat</p><div class="chips">' + chip('weak', '', 'Only questions I did not know', s.weak) + '</div>',
+      '<p class="meta">' + (n ? n + (n === 1 ? ' question fits. ' : ' questions fit. ') + 'The ones you miss come back more often.' : 'No question fits. ' + (s.weak ? 'You have nothing to repeat here yet.' : '')) + '</p><button type="button" class="big red" data-a="tstart"' + (n ? '' : ' disabled') + '>Start</button>');
+  },
+  tech() {
+    const q = TQ[V.id], x = P.t[V.id], tag = x && x.r < 2 ? '<span class="tag">Back again: ' + ['no idea', 'almost'][x.r] + ' last time</span>' : '';
+    const m = mixMsg() + '<p class="meta">' + TOPICS[q.t] + ' · ' + LV[q.l] + '</p>' + tag + '<h2 class="q">' + q.q + '</h2>';
+    if (!V.show) return page(head(V.mix ? '5-minute mix' : 'Question ' + (V.log.length + 1), V.mix), m + '<p class="meta">Answer out loud. Aim for about 30 seconds.</p>', B('reveal', 'Show the answer', 'big red'));
+    return page(head(V.mix ? '5-minute mix' : 'Question ' + (V.log.length + 1), V.mix), m
+      + '<div class="box"><h2>Say it in 30 seconds</h2><p>' + q.a + '</p></div><div class="box key"><h2>What people forget</h2><p>' + q.f + '</p></div><div class="box" style="padding-top:16px"><h2>Likely next question</h2><p>' + q.u + '</p>' + (V.fu ? '<p style="margin-top:8px"><b>Short answer:</b> ' + q.ua + '</p>' : '<div class="chips" style="margin-bottom:0">' + B('fu', 'Show a short answer') + '</div>') + '</div>'
+      + (q.n ? '<div class="note"><b>This can change.</b> ' + q.n + '</div>' : ''),
+      '<p class="meta" style="text-align:center">You thought for ' + Math.round(V.el / 1000) + ' seconds. How was it?</p><div class="row">' + B('rate', 'No idea', 'big', 0) + B('rate', 'Almost', 'big', 1) + B('rate', 'Knew it', 'big grn', 2) + '</div>');
+  },
+  tsum() {
+    const c = [0, 1, 2].map(r => V.log.filter(x => x.r === r).length), miss = [...new Set(V.log.filter(x => x.r < 2).map(x => x.id))];
+    return page(head('Your result'), '<div class="stat"><div><span class="num">' + c[2] + '</span><p>knew it</p></div><div><span class="num">' + (c[0] + c[1]) + '</span><p>' + c[1] + ' almost, ' + c[0] + ' no idea</p></div></div>'
+      + (miss.length ? '<h2 class="h">These come back soon</h2><ul class="miss">' + miss.map(i => '<li>' + TQ[i].q + '</li>').join('') + '</ul>' : V.log.length ? '<p>You knew every one. Try a harder level.</p>' : ''), '<div class="row">' + B('home', 'Home', 'big') + B('tech', 'More questions', 'big red') + '</div>');
+  },
+  mset() {
+    const s = P.set, all = s.types.length === Object.keys(MATH).length, by = mathBy(), l = Object.values(by).flat(), w = weakest(by, 3), a = avg(l);
+    return page(head('Mental math'), (l.length ? '<div class="stat"><div><span class="num">' + Math.round(acc(l) * 100) + '%</span><p>correct</p></div><div><span class="num">' + (a === null ? '–' : a.toFixed(1)) + '</span><p>' + (a === null ? 'no timed answers yet' : 'seconds on average') + '</p></div>' + (w ? '<div class="wide"><p>' + (w.slow ? 'All correct so far. Your slowest type is <b>' : 'Your weakest type is <b>') + MATH[w.t].toLowerCase() + '</b>.</p><div class="chips" style="margin-bottom:0">' + B('drill', 'Practise it: 10 questions', '', w.t) + '</div></div>' : '') + '</div>' : '')
+      + '<p class="lab">Level</p><div class="chips">' + [1, 2, 3].map(i => chip('mlv', i, LV[i], s.mlv === i)).join('') + '</div><p class="lab">Types</p><div class="chips">' + chip('type', 'all', 'All types', all) + Object.keys(MATH).map(t => chip('type', t, MATH[t], !all && s.types.includes(t))).join('') + '</div>',
+      '<div class="row">' + B('mstart', '60-second sprint', 'big red', 'sprint') + B('mstart', '10 questions', 'big blk', 'ten') + '</div>' + B('mstart', 'Practice without a timer', '', 'free'));
+  },
+  math() {
+    const m = V.m, r = V.run, n = r ? r.log.length + (V.done ? 0 : 1) : 0, title = V.mix ? '5-minute mix' : r.mode === 'sprint' ? r.log.filter(x => x.ok).length + ' correct' : r.mode === 'ten' ? Math.min(n, 10) + ' of 10' : 'Question ' + n;
+    const wrong = V.done === 'no' || V.done === 'skip', cls = V.done === 'ok' ? 'good' : wrong ? 'bad' : '';
+    const top = mixMsg() + '<p class="meta">' + MATH[m.type] + ' · ' + LV[V.lvl] + '</p><h2 class="q m' + (m.q.length > 55 ? ' long' : '') + '">' + m.q + '</h2>' + (m.approx ? '<span class="tag ap">About is fine: within 5%</span>' : '<span class="tag">Exact answer</span>')
+      + '<div class="ans num ' + cls + '"><span id="in">' + show(V.in) + '</span><i>' + (m.unit || '') + '</i></div>';
+    const how = '<div class="box" style="border:0"><h2>The fastest way in your head</h2><p>' + m.how + '</p></div>';
+    if (wrong) return page(head(title, true), top + '<p style="margin-top:12px;font-size:21px" role="status">' + (V.done === 'skip' ? 'The answer is ' : 'Not quite. The answer is ') + '<b>' + full(m) + '</b>.</p>' + how, (V.c && !V.mix ? '<p class="meta" style="text-align:center">The clock is stopped while you read.</p>' : '') + B('next', V.mix ? (V.mix.over ? 'See my result' : 'Next') : r.mode === 'ten' && r.log.length >= 10 ? 'See my result' : 'Next question', 'big red'));
+    if (V.done === 'ok') return page(head(title, true), top + '<p style="margin-top:12px;font-size:21px" role="status"><b>Correct.</b>' + (m.approx ? ' More exactly: ' + full(m) + '.' : '') + '</p>' + (V.how ? how : ''), r && r.mode === 'free' ? '<div class="row">' + (V.how ? '' : B('how', 'Show the fast way', 'big')) + B('next', 'Next question', 'big red') + '</div>' : pad(true));
+    return page(head(title, true), top, pad());
+  },
+  msum() {
+    const r = V.run, l = r.log, by = {}; l.forEach(x => (by[x.t] ||= []).push([x.ok ? 1 : 0, x.ms])); const ok = l.filter(x => x.ok).length, a = avg(Object.values(by).flat()), w = weakest(by, 1), b = best(r), miss = l.filter(x => !x.ok);
+    if (!l.length) return page(head('Your result'), '<p style="font-size:21px">No answers this time. Try the easy level or practice without a timer.</p>', '<div class="row">' + B('home', 'Home', 'big') + B('again', 'Again', 'big red') + '</div>');
+    return page(head('Your result'), '<div class="stat"><div><span class="num">' + Math.round(ok / l.length * 100) + '%</span><p>' + ok + ' of ' + l.length + ' correct</p></div><div><span class="num">' + (a === null ? '–' : a.toFixed(1)) + '</span><p>' + (a === null ? 'no timer in this mode' : 'seconds on average') + '</p></div>'
+      + (w ? '<div class="wide"><p>' + (w.slow ? 'No mistakes. Slowest type: <b>' : 'Weakest type: <b>') + MATH[w.t].toLowerCase() + '</b>.</p></div>' : '') + (r.mode === 'sprint' ? '<div class="wide"><p>' + (r.rec ? '<b>New best at this level: ' + b + ' correct.</b>' : 'Your best sprint at this level: ' + b + ' correct.') + '</p></div>' : '') + '</div>'
+      + '<h2 class="h">By type</h2>' + bars(Object.keys(by).map(t => [MATH[t], acc(by[t]), by[t].filter(x => x[0]).length + ' of ' + by[t].length, acc(by[t]) < .7]))
+      + (miss.length ? '<h2 class="h">Look at these again</h2><ul class="miss">' + miss.map(x => '<li>' + x.q + '<br><b>' + x.a + '</b> · you: ' + esc(x.y) + '</li>').join('') + '</ul>' : ''),
+      '<div class="row">' + B('home', 'Home', 'big') + B('again', 'Again', 'big red') + '</div>' + (w && !w.slow ? B('drill', 'Practise ' + MATH[w.t].toLowerCase(), '', w.t) : ''));
+  },
+  elist() {
+    const c = P.set.cat, l = Object.values(EQ).filter(e => c === 'all' || e.c === c), st = e => { const x = P.e[e.id]; return !x ? '<em>New</em>' : x.r === 'in' ? '<em class="g">' + (e.c === 'biz' ? 'Good' : 'In range') + '</em>' : '<em class="b">' + ({ low: 'Too low', high: 'Too high', some: 'Partly', miss: 'Try again' })[x.r] + '</em>'; };
+    return page(head('Estimation and cases'), '<div class="chips" style="margin-top:0">' + chip('cat', 'all', 'All', c === 'all') + Object.keys(CATS).map(k => chip('cat', k, CATS[k], c === k)).join('') + '</div><div class="list">' + l.map(e => '<button type="button" data-a="open" data-v="' + e.id + '"><span>' + e.q + '</span>' + st(e) + '</button>').join('') + '</div>', B('rand', 'Give me one', 'big red'));
+  },
+  est() {
+    const e = EQ[V.id], biz = V.biz, sol = biz ? null : solve(e);
+    const hints = biz ? e.h : [e.h, sol && '<ul class="as">' + asList(e) + '</ul>', sol && '<ul class="st">' + sol.steps.map(s => '<li><b>' + s.label + '</b><span>' + s.show + ' = ?</span></li>').join('') + '</ul>'];
+    const names = biz ? ['Structure', 'Assumptions and data to ask for', 'Calculation'] : ['Structure', 'Assumptions', 'Calculation'];
+    const top = mixMsg() + '<p class="meta">' + CATS[e.c] + '</p><h2 class="q">' + e.q + '</h2>', nextL = V.mix ? (V.mix.over ? 'See my result' : 'Next') : 'Next question';
+    if (!V.sol) return page(head(V.mix ? '5-minute mix' : biz ? 'Business case' : 'Estimation', true), top
+      + (V.mix ? '' : '<div class="chips" style="margin-top:0">' + (V.off || V.c.ms <= 0 ? '' : B('pause', V.c.on ? 'Pause timer' : 'Continue timer')) + B('timer', V.off ? 'Turn 3-minute timer on' : V.c.ms <= 0 ? 'Turn timer off' : 'Turn timer off') + '</div>')
+      + (biz ? '<div class="est"><label class="lab" for="note">Your notes</label><textarea id="note" placeholder="Structure, first idea, recommendation">' + esc(V.in) + '</textarea></div>'
+        : '<div class="est"><label class="lab" for="num">Your estimate, in ' + e.u + '</label><input id="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="For example 2.5" value="' + esc(V.in) + '"><div class="seg" role="group" aria-label="Size">' + [['1', '× 1'], ['1000', 'thousand'], ['1000000', 'million'], ['1000000000', 'billion']].map(x => chip('x', x[0], x[1], V.x === x[0])).join('') + '</div><p class="meta" id="read">' + readBack() + '</p></div>')
+      + hints.slice(0, V.h).map((h, i) => '<div class="hint"><b>Hint ' + (i + 1) + ': ' + names[i] + '</b>' + (h[0] === '<' ? h : '<p>' + h + '</p>') + '</div>').join(''),
+      '<div class="row">' + (V.h < 3 ? B('hint', 'Hint ' + (V.h + 1) + ' of 3', 'big') : '') + B('solve', biz ? 'Show solution' : 'Check', 'big red') + '</div>');
+    if (biz) return page(head('Business case'), top + (V.in.trim() ? '<div class="note"><b>Your notes</b><br>' + esc(V.in).replace(/\n/g, '<br>') + '</div>' : '') + '<h2 class="h">Assumptions</h2><p class="meta">Invented for this case. In an interview, ask for the real numbers.</p><ul class="as" style="margin:6px 0 18px">' + e.as.map(x => '<li style="display:block">' + x + '</li>').join('') + '</ul><h2 class="h">Solution</h2><ul class="st" style="margin-bottom:18px">' + e.s.map(x => '<li><b>' + x[0] + '</b>' + x[1] + '</li>').join('') + '</ul><div class="box key"><h2>Quick check</h2><p>' + e.k + '</p></div>',
+      '<p class="meta" style="text-align:center">How close was your own answer?</p><div class="row">' + B('crate', 'Missed it', 'big', 'miss') + B('crate', 'Partly', 'big', 'some') + B('crate', 'Good', 'big grn', 'in') + '</div>');
+    const [lo, hi] = e.r, W = v => withUnit(v, e.u), v = V.val, vt = { in: ['In the range', 'Good estimate.', 'var(--okbg)'], low: ['Too low', v ? 'The low end of the range is about ' + comma(lo / v, 1) + ' times your number.' : '', 'var(--red)'], high: ['Too high', v ? 'Your number is about ' + comma(v / hi, 1) + ' times the top of the range.' : '', 'var(--red)'], none: ['No estimate given', 'Next time, always say a number.', '#444'] }[V.r];
+    const pos = v ? Math.max(3, Math.min(97, 30 + 40 * Math.log(v / lo) / Math.log(hi / lo))) : 0;
+    return page(head(V.mix ? '5-minute mix' : 'Solution', V.mix), top + '<div class="verd" role="status" style="background:' + vt[2] + '"><h2>' + vt[0] + '</h2><p>' + vt[1] + '</p></div><p class="lab">Sensible range</p><div class="rng"><div class="bar"></div><div class="in"></div>' + (v ? '<div class="me" style="left:' + pos + '%"></div><div class="u" style="left:' + Math.max(22, Math.min(78, pos)) + '%">You: ' + big(v) + '</div>' : '') + '<div class="t" style="left:30%">' + W(lo) + '</div><div class="t" style="left:70%">' + W(hi) + '</div></div>'
+      + '<h2 class="h">Assumptions</h2><p class="meta">These are guesses to start from. Yours can be different and still be fine.</p><ul class="as" style="margin:6px 0 18px">' + asList(e) + '</ul><h2 class="h">Step by step</h2><ul class="st" style="margin-bottom:18px">' + sol.steps.map(s => '<li><b>' + s.label + '</b><span>' + s.show + ' = <strong>' + withUnit(s.value, s.unit) + '</strong></span></li>').join('') + '</ul><div class="box key"><h2>Quick check</h2><p>' + sol.check + '</p></div><p class="meta" style="margin-top:12px">Results of each step are rounded.</p>',
+      B('enext', nextL, 'big red'));
+  },
+  xsum() {
+    const x = V.mix, kn = x.tl.filter(q => q.r === 2).length, mo = x.ml.filter(q => q.ok).length, a = avg(x.ml.map(q => [q.ok, q.ms]));
+    return page(head('Your 5-minute mix'), '<div class="stat"><div><span class="num">' + kn + '/' + x.tl.length + '</span><p>technical questions known</p></div><div><span class="num">' + mo + '/' + x.ml.length + '</span><p>sums correct' + (a === null ? '' : ', ' + a.toFixed(1) + ' s on average') + '</p></div></div>'
+      + x.el.map(q => '<h2 class="h">Estimation</h2><p style="margin-bottom:18px">' + EQ[q.id].q + '<br><b>' + ({ in: 'In the range', low: 'Too low', high: 'Too high', none: 'No estimate given' })[q.r] + '</b></p>').join('')
+      + (x.tl.some(q => q.r < 2) || x.ml.some(q => !q.ok) ? '<h2 class="h">Look at these again</h2><ul class="miss">' + x.tl.filter(q => q.r < 2).map(q => '<li>' + TQ[q.id].q + '</li>').join('') + x.ml.filter(q => !q.ok).map(q => '<li>' + q.q + '<br><b>' + q.a + '</b></li>').join('') + '</ul>' : ''), '<div class="row">' + B('home', 'Home', 'big') + B('mix', 'One more mix', 'big red') + '</div>');
+  },
+  prog() {
+    const by = mathBy();
+    return page(head('Progress'), (V.did ? '<div class="note" role="status">Your progress was deleted.</div>' : '') + '<h2 class="h">Technical questions you knew last time</h2>' + bars(Object.keys(TOPICS).map(t => { const l = Object.values(TQ).filter(q => q.t === t), k = l.filter(q => P.t[q.id]?.r === 2).length; return [TOPICS[t], k / l.length, k + ' of ' + l.length]; }))
+      + '<h2 class="h">Mental math, your last 40 answers per type</h2>' + bars(Object.keys(MATH).map(t => by[t] ? [MATH[t], acc(by[t]), Math.round(acc(by[t]) * 100) + '%, ' + secs(avg(by[t])), acc(by[t]) < .7] : [MATH[t], 0, 'not tried']))
+      + '<h2 class="h">Estimation and cases</h2>' + bars(Object.keys(CATS).map(c => { const l = Object.values(EQ).filter(e => e.c === c), k = l.filter(e => P.e[e.id]?.r === 'in').length; return [CATS[c], k / l.length, k + ' of ' + l.length]; }))
+      + '<h2 class="h">Saving and tunnels</h2><p id="sv">' + saveText() + '</p><p style="margin:10px 0 18px">' + (OFF ? 'After the first visit, the app opens without a connection. Progress stays only on this phone, so it is lost if you delete the app or clear the browser data.' : 'Open the app before you lose signal and keep it open. All questions are inside, so it then works without a connection. Reloading or opening it again does need a connection.') + '</p>'
+      + (V.ask ? '<div class="note warn"><b>Delete all progress?</b> You cannot undo this.<div class="row" style="margin-top:10px">' + B('noreset', 'Keep it') + B('reset', 'Delete', 'red') + '</div></div>' : B('askreset', 'Delete my progress', 'line')));
+  }
+};
+const asList = e => e.a.map(a => '<li><span>' + a[3] + '<small>' + (/from the question/.test(a[3]) ? 'Given' : a[4] ? 'Assumption, based on a public figure' : 'Assumption') + '</small></span><b>' + withUnit(a[1], a[2]) + '</b></li>').join('');
+const pad = off => '<div class="pad">' + [['1'], ['2'], ['3'], ['del', '⌫', 'Delete'], ['4'], ['5'], ['6'], ['skip', 'Skip'], ['7'], ['8'], ['9'], ['ok', 'OK'], ['neg', '+/−', 'Change sign'], ['0'], ['.']].map(k => { const a = k[0] === 'ok' ? 'enter' : k[0] === 'skip' ? 'skip' : 'k'; return '<button type="button" data-a="' + a + '" data-v="' + k[0] + '"' + (k[2] ? ' aria-label="' + k[2] + '"' : '') + (off ? ' disabled' : '') + ' class="' + (k[0] === 'ok' ? 'ok red' : k[0].length > 1 ? 'sm' : '') + '">' + (k[1] || k[0]) + '</button>'; }).join('') + '</div>';
+function readBack() { const n = parseFloat(String(V.in).replace(/[,'’\s]/g, '')) * +V.x; return isFinite(n) && n > 0 ? 'You are saying: ' + withUnit(n, EQ[V.id].u) : 'Type a number and choose its size.'; }
+function render(stay) { const y = stay ? $('main')?.scrollTop || 0 : 0; app.className = V.s === 'home' ? 'home' : ''; app.innerHTML = S[V.s](); paintClock(); if (stay) $('main').scrollTop = y; }
+
+app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+app.addEventListener('input', e => { if (e.target.id === 'num' || e.target.id === 'note') { V.in = e.target.value; const r = $('#read'); if (r) r.textContent = readBack(); saveSession(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'num' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
+  if (V.s !== 'math' || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (/^\d$/.test(e.key) || e.key === '.') A.k(e.key); else if (e.key === 'Backspace') A.k('del'); else if (e.key === '-') A.k('neg'); else if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); if (!V.done || V.done !== 'ok' || V.run?.mode === 'free') A.enter(); }
+});
+
+/* ---------- start ---------- */
+P = merge(fresh(), store.get(KEY)); saveOK = store.set(KEY, P);
+function start(d) {
+  const old = d?.s ? d : store.get(SES), min = d?.s ? 1e9 : 30 * 6e4;
+  if (old?.s && S[old.s] && old.s !== 'home' && Date.now() - old.at < min && (!old.id || TQ[old.id] || EQ[old.id])) { V = old; if (V.s === 'math' && V.done === 'ok') { V.done = ''; mathNext(); return; } }
+  last = performance.now(); render();
+}
+render(); if (self.claude?.hot?.ready) claude.hot.ready(start); else start(self.claude?.hot?.data);
+self.claude?.hot?.snapshot?.(() => ({ ...V, at: Date.now() }));
+document.fonts?.load?.('800 20px Archivo'); document.fonts?.load?.('400 17px Archivo');
+connect();
+if (OFF && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { ready = true; paintSave(); }).catch(() => { });
+  navigator.storage?.persist?.().catch(() => { });
+}
+</script>
+</body>
+</html>
