@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Next Stop</title>
-<meta name="claude:search" content="Next Stop is a phone app to practise for finance interviews in Switzerland. It has technical question cards with 30-second answers, an endless mental math trainer with a number pad and timer, and estimation questions and business cases with hints. White, black and red, with a large clock face on the home screen. Also known as flashcards, quiz, brain teasers, guesstimates.">
+<title>Finterview</title>
+<meta name="claude:search" content="Finterview is a phone app to practise for finance interviews in Switzerland. It has technical question cards with 30-second answers, an endless mental math trainer with a number pad and timer, and estimation questions and business cases with hints. White, black and red, with a large clock face on the home screen. Also known as flashcards, quiz, brain teasers, guesstimates.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
@@ -87,7 +87,7 @@ h2.h{font-size:21px;margin:4px 0 6px}
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Next Stop">
+<meta name="apple-mobile-web-app-title" content="Finterview">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e">
 <script>self.OFFLINE = true;</script>
@@ -1135,7 +1135,7 @@ const S = {
   home() {
     const kn = Object.values(P.t).filter(x => x.r === 2).length, back = Object.values(P.t).filter(x => x.r < 2).length, by = mathBy(), all = Object.values(by).flat(), w = weakest(by, 3), es = Object.values(P.e), good = es.filter(x => x.r === 'in').length;
     const sec = (a, n, t, s) => '<button type="button" class="sec" data-a="' + a + '"><span class="num">' + n + '</span><span><b>' + t + '</b><small>' + s + '</small></span><span aria-hidden="true">›</span></button>';
-    return '<main><div class="top"><div id="dial">' + dial() + '</div><h1>Next Stop</h1><p>Interview practice, done by <b id="by">' + doneBy() + '</b></p></div>'
+    return '<main><div class="top"><div id="dial">' + dial() + '</div><h1>Finterview</h1><p>Finance interview practice, done by <b id="by">' + doneBy() + '</b></p></div>'
       + sec('tech', Object.keys(TQ).length, 'Technical questions', kn + back ? kn + ' known, ' + back + ' to repeat' : 'Say it out loud, then check')
       + sec('math', all.length ? Math.round(acc(all) * 100) + '%' : '11', 'Mental math', all.length ? (w ? (w.slow ? 'Slowest: ' : 'Weakest: ') + MATH[w.t].toLowerCase() : 'correct so far') : 'types of quick sums, no end')
       + sec('est', EST.length + CASES.length, 'Estimation and cases', es.length ? good + ' good, ' + (es.length - good) + ' to try again' : 'Tennis balls, markets, banks') + '</main>'
